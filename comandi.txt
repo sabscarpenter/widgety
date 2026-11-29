@@ -1,0 +1,68 @@
+WIDGETY - COMANDI
+=================
+
+Tutti i comandi si lanciano dalla cartella del progetto, con Docker Desktop aperto.
+
+
+AVVIO E ARRESTO
+---------------
+Prima volta:              cp .env.example .env
+Avviare tutto:            docker compose up -d --build
+Fermare tutto:            docker compose down
+Riavviare api e web:      docker compose restart api web
+Stato dei container:      docker compose ps -a
+Cancellare tutti i dati:  docker compose down -v
+
+
+INDIRIZZI
+---------
+Web app:     http://localhost:4200
+API:         http://localhost:3000
+Keycloak:    http://localhost:8080/admin
+Database:    localhost:5432
+
+Account Keycloak:     admin / admin
+Utente admin:         admin / admin1234
+Utente normale:       demo / demo1234
+Database:             widgety / widgety
+
+
+LOG
+---
+Tutti:       docker compose logs -f
+API:         docker compose logs -f api
+Web app:     docker compose logs -f web
+Keycloak:    docker compose logs -f keycloak
+Database:    docker compose logs -f postgres
+
+
+LIBRERIE
+--------
+Aggiungere all'API:        docker compose run --rm deps npm install <pacchetto> -w apps/api
+Aggiungere alla web app:   docker compose run --rm deps npm install <pacchetto> -w apps/web
+Reinstallare tutto:        docker compose run --rm deps
+Dopo:                      docker compose restart api web
+
+
+GIT
+---
+Stato:            git status
+Differenze:       git diff
+Salvare:          git add .
+                  git commit -m "messaggio"
+Caricare:         git push
+Scaricare:        git pull
+Storico:          git log --oneline
+
+
+DOCUMENTAZIONE
+--------------
+Nella chat di Claude:     /update-docs
+Con indicazioni:          /update-docs <cosa approfondire>
+Regole del comando:       .claude/skills/update-docs/SKILL.md
+
+
+CLAUDE
+------
+Cancellare una sessione:    Remove-Item "$env:USERPROFILE\.claude\projects\C--Users-itali-Documents-uni-widgety\PASTE-NAME-HERE.jsonl"
+Cancellare tutte le sessioni:   Remove-Item "$env:USERPROFILE\.claude\projects\C--Users-itali-Documents-uni-widgety\*.jsonl"

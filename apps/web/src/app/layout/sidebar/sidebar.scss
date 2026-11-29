@@ -1,0 +1,285 @@
+// Pixel "stepped" corners, used for both the red border and the dark body.
+@mixin pixel-corners($s) {
+  clip-path: polygon(
+    0 $s, $s $s, $s 0,
+    calc(100% - #{$s}) 0, calc(100% - #{$s}) $s, 100% $s,
+    100% calc(100% - #{$s}), calc(100% - #{$s}) calc(100% - #{$s}), calc(100% - #{$s}) 100%,
+    $s 100%, $s calc(100% - #{$s}), 0 calc(100% - #{$s})
+  );
+}
+
+:host {
+  position: fixed;
+  z-index: 10;
+  top: 24px;
+  bottom: 24px;
+  left: 24px;
+  width: var(--sidebar-w);
+}
+
+.isle {
+  height: 100%;
+  filter: drop-shadow(0 0 14px rgba(255, 31, 61, 0.45)) drop-shadow(8px 8px 0 rgba(255, 31, 61, 0.18));
+  animation: hover 8s ease-in-out infinite;
+}
+
+@keyframes hover {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.frame {
+  height: 100%;
+  padding: 3px;
+  background: linear-gradient(to bottom, var(--c-red-hot), var(--c-red-dim));
+  @include pixel-corners(9px);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 22px 14px 16px;
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 31, 61, 0.04) 0 2px, transparent 2px 4px),
+    rgba(10, 2, 5, 0.9);
+  backdrop-filter: blur(6px);
+  overflow-y: auto;
+  @include pixel-corners(7px);
+}
+
+/* ---------- brand ---------- */
+
+.brand {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  padding: 0 6px;
+  color: var(--c-red);
+  text-decoration: none;
+}
+
+.brand-icon {
+  grid-row: span 2;
+  width: 28px;
+  height: 28px;
+  animation: heartbeat 1.6s steps(1) infinite;
+}
+
+@keyframes heartbeat {
+  0%, 60%, 100% { transform: scale(1); }
+  10%, 30% { transform: scale(1.15); }
+}
+
+.brand-text {
+  position: relative;
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  color: var(--c-text);
+  text-shadow: 2px 2px 0 var(--c-red), -1px 0 0 rgba(0, 255, 255, 0.35);
+}
+
+.brand-jp {
+  font-family: var(--font-jp);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: var(--c-muted);
+}
+
+.divider {
+  height: 2px;
+  margin: 18px 0;
+  background: repeating-linear-gradient(to right, var(--c-red-dim) 0 6px, transparent 6px 10px);
+}
+
+/* ---------- menu ---------- */
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  color: var(--c-muted);
+  text-decoration: none;
+  border: 2px solid transparent;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--c-text);
+    background: rgba(255, 31, 61, 0.1);
+    border-color: var(--c-red-dim);
+    outline: none;
+
+    .label::before,
+    .label::after {
+      opacity: 0.8;
+      animation: glitch 0.4s steps(2) infinite;
+    }
+  }
+
+  &.active {
+    color: var(--c-black);
+    background: var(--c-red);
+    border-color: var(--c-red-hot);
+    box-shadow: 4px 4px 0 var(--c-red-deep);
+
+    .jp { color: rgba(5, 1, 3, 0.7); }
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.label {
+  position: relative;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  white-space: nowrap;
+
+  &::before,
+  &::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &::before { color: #00e5ff; transform: translate(-2px, 0); clip-path: inset(0 0 55% 0); }
+  &::after { color: var(--c-red-hot); transform: translate(2px, 0); clip-path: inset(50% 0 0 0); }
+}
+
+@keyframes glitch {
+  0% { transform: translate(-2px, 1px); }
+  50% { transform: translate(2px, -1px); }
+  100% { transform: translate(-1px, 0); }
+}
+
+.jp {
+  font-family: var(--font-jp);
+  font-size: 11px;
+  color: #b3263d;
+}
+
+.spacer {
+  flex: 1;
+  min-height: 16px;
+}
+
+/* ---------- equalizer linked to system audio ---------- */
+
+.eq {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 8px 6px 6px;
+  font: inherit;
+  color: var(--c-muted);
+  background: none;
+  border: 2px solid transparent;
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: var(--c-red-dim);
+    outline: none;
+    color: var(--c-text);
+  }
+
+  &:disabled { cursor: default; opacity: 0.5; }
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 26px;
+}
+
+.bar {
+  flex: 1;
+  height: 100%;
+  background: var(--c-red-dim);
+  transform-origin: bottom;
+  transition: transform 60ms linear;
+
+  &.lit {
+    background: var(--c-red);
+    box-shadow: 0 0 6px rgba(255, 31, 61, 0.8);
+  }
+}
+
+// 8px is Press Start 2P's native size: caps are exactly 7px tall and land on whole pixels.
+// The dot is 7px too, sits on the baseline and is lifted 1px because the font draws its caps
+// 1px above the baseline, so it covers exactly the cap height.
+.eq-label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+}
+
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  position: relative;
+  top: -1px;
+  background: var(--c-red-dim);
+}
+
+.eq.live {
+  .eq-label { color: var(--c-red); }
+  .dot { background: var(--c-red); animation: blink 1s steps(1) infinite; }
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* ---------- small screens: floating bar at the bottom ---------- */
+
+@media (max-width: 900px) {
+  :host {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+
+  .inner {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px;
+    overflow-x: auto;
+  }
+
+  .brand-text, .brand-jp, .divider, .spacer, .eq, .jp { display: none; }
+  .brand { padding: 0 8px; }
+  .menu { flex-direction: row; }
+  .item { padding: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
+}

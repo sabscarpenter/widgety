@@ -8,15 +8,6 @@
     "packages/*",
     "plugins/*"
   ],
-  "scripts": {
-    "up": "docker compose up -d --build",
-    "down": "docker compose down",
-    "logs": "docker compose logs -f",
-    "logs:api": "docker compose logs -f api",
-    "logs:web": "docker compose logs -f web",
-    "restart": "docker compose restart api web",
-    "reset": "docker compose down -v"
-  },
   "engines": {
     "node": ">=24"
   }

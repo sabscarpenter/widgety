@@ -1,0 +1,17 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: 48px 48px 48px calc(var(--sidebar-w) + 24px + 48px);
+}
+
+@media (max-width: 900px) {
+  .content {
+    padding: 24px 16px 120px;
+  }
+}

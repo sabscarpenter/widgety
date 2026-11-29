@@ -1,0 +1,59 @@
+<nav class="isle" aria-label="Main navigation">
+  <div class="frame">
+    <div class="inner">
+      <a class="brand" routerLink="/dashboard">
+        <app-pixel-art class="brand-icon" [rows]="logoIcon" [palette]="iconPalette" />
+        <span class="brand-text" data-text="WIDGETY">WIDGETY</span>
+        <span class="brand-jp">ウィジェッティ</span>
+      </a>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <ng-template #menu let-items>
+        <ul class="menu">
+          @for (item of items; track item.path) {
+            <li>
+              <a
+                class="item"
+                [routerLink]="item.path"
+                routerLinkActive="active"
+                #rla="routerLinkActive"
+                [attr.aria-current]="rla.isActive ? 'page' : null"
+              >
+                <span class="text">
+                  <span class="label" [attr.data-text]="item.label">{{ item.label }}</span>
+                  <span class="jp">{{ item.jp }}</span>
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      </ng-template>
+
+      <ng-container *ngTemplateOutlet="menu; context: { $implicit: mainItems }" />
+
+      <div class="spacer"></div>
+      <div class="divider" aria-hidden="true"></div>
+
+      <ng-container *ngTemplateOutlet="menu; context: { $implicit: accountItems }" />
+
+      <button
+        type="button"
+        class="eq"
+        [class.live]="audio.state() === 'live'"
+        [attr.aria-pressed]="audio.state() === 'live'"
+        [attr.aria-label]="eqHint()"
+        [title]="eqHint()"
+        [disabled]="audio.state() === 'unsupported'"
+        (click)="audio.toggle()"
+      >
+        <span class="bars" aria-hidden="true">
+          @for (bar of bars(); track $index) {
+            <span class="bar" [class.lit]="bar > 0.15" [style.transform]="'scaleY(' + bar + ')'"></span>
+          }
+        </span>
+        <span class="eq-label"><span class="dot"></span>{{ eqLabel() }}</span>
+      </button>
+    </div>
+  </div>
+</nav>

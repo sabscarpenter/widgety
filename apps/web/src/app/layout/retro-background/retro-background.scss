@@ -1,0 +1,504 @@
+:host {
+  --horizon: 62%;
+  --scene-center: calc(50% + 140px); // center of the area right of the sidebar
+
+  // seated girl (sfondo.png is 323×210)
+  --girl-w: min(60vw, 108vh, 1080px);
+  --girl-h: calc(var(--girl-w) * 210 / 323);
+  --girl-right: 1vw;
+  --girl-bottom: 3vh;
+
+  // CRT window floats above her legs: centred at 32% of her width, just over her knees
+  --win-w: clamp(170px, 15vw, 260px);
+  --win-right: calc(var(--girl-right) + var(--girl-w) * 0.68 - var(--win-w) / 2);
+  --win-bottom: calc(var(--girl-bottom) + var(--girl-h) * 0.47);
+
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--c-black);
+}
+
+/* ---------- sky ---------- */
+
+.sky {
+  position: absolute;
+  inset: 0 0 calc(100% - var(--horizon)) 0;
+  background: linear-gradient(
+    to bottom,
+    #020001 0%,
+    #0c0205 35%,
+    #2a0510 70%,
+    #5c0a1d 100%
+  );
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+}
+
+.star {
+  position: absolute;
+  background: var(--c-text);
+  opacity: 0.2;
+  animation: twinkle 4s steps(3) infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.9; }
+}
+
+/* ---------- striped sun ---------- */
+
+.sun {
+  position: absolute;
+  left: var(--scene-center);
+  bottom: calc(100% - var(--horizon) - 2px);
+  width: min(44vw, 520px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: linear-gradient(to bottom, #ff6b7d 0%, var(--c-red) 45%, #7a0a1f 100%);
+  box-shadow: 0 0 80px 10px rgba(255, 31, 61, 0.35);
+  // horizontal cuts that get thicker towards the bottom
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0 50%,
+    transparent 50% 53%, #000 53% 60%,
+    transparent 60% 64%, #000 64% 70%,
+    transparent 70% 75%, #000 75% 80%,
+    transparent 80% 86%, #000 86% 90%,
+    transparent 90% 97%, #000 97% 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0 50%,
+    transparent 50% 53%, #000 53% 60%,
+    transparent 60% 64%, #000 64% 70%,
+    transparent 70% 75%, #000 75% 80%,
+    transparent 80% 86%, #000 86% 90%,
+    transparent 90% 97%, #000 97% 100%
+  );
+  animation: sun-pulse 6s ease-in-out infinite;
+}
+
+@keyframes sun-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.15); }
+}
+
+/* ---------- pixel city skyline ---------- */
+
+.city {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - var(--horizon));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0;
+}
+
+.building {
+  position: relative;
+  flex: none;
+  background: #070103;
+  border-top: 2px solid #3d0610;
+  box-shadow: inset 2px 0 0 #12030a;
+}
+
+.window {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--c-red);
+  box-shadow: 0 0 6px var(--c-red);
+  animation: window-flicker 10s steps(1) infinite;
+}
+
+@keyframes window-flicker {
+  0%, 70% { opacity: 1; }
+  71%, 78% { opacity: 0.15; }
+  79%, 100% { opacity: 1; }
+}
+
+/* ---------- perspective grid floor ---------- */
+
+.floor {
+  position: absolute;
+  top: var(--horizon);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  perspective: 260px;
+  perspective-origin: var(--scene-center) 0;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #1a0309, #050103 70%);
+}
+
+.grid {
+  position: absolute;
+  left: -100%;
+  right: -100%;
+  top: 0;
+  height: 300%;
+  transform-origin: top center;
+  transform: rotateX(72deg);
+  background-image:
+    linear-gradient(to right, rgba(255, 31, 61, 0.75) 2px, transparent 2px),
+    linear-gradient(to bottom, rgba(255, 31, 61, 0.75) 2px, transparent 2px);
+  background-size: 64px 64px;
+  animation: grid-scroll 1.6s linear infinite;
+}
+
+@keyframes grid-scroll {
+  from { background-position: 0 0; }
+  to { background-position: 0 64px; }
+}
+
+.horizon-glow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--horizon) - 2px);
+  height: 3px;
+  background: var(--c-red-hot);
+  box-shadow: 0 0 24px 6px rgba(255, 31, 61, 0.6);
+}
+
+/* ---------- vertical katakana ---------- */
+
+.kanji {
+  position: absolute;
+  right: 2vw;
+  top: 4vh;
+  writing-mode: vertical-rl;
+  font-family: var(--font-jp);
+  font-size: clamp(20px, 2.2vw, 34px);
+  letter-spacing: 0.15em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 31, 61, 0.55);
+  opacity: 0.8;
+}
+
+/* ---------- mist (pixel-dithered, tileable 480×120 strips) ---------- */
+
+.mist {
+  --h: 40vh;
+  --tile: calc(var(--h) * 4); // strip is 4:1, so one tile is 4× its height wide
+
+  position: absolute;
+  left: 0;
+  width: calc(100vw + var(--tile));
+  height: var(--h);
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  image-rendering: pixelated;
+  mix-blend-mode: screen;
+  // one step = one art pixel of the strip
+  animation: mist-drift 150s steps(480) infinite;
+}
+
+.mist-back {
+  --h: 42vh;
+  top: calc(var(--horizon) - 30vh);
+  background-image: url('/art/mist-back.png');
+  opacity: 0.8;
+}
+
+.mist-front {
+  --h: 30vh;
+  top: calc(var(--horizon) - 18vh);
+  background-image: url('/art/mist-front.png');
+  opacity: 0.65;
+  animation-duration: 110s;
+  animation-direction: reverse;
+}
+
+// thin layer in front of the girl so she sits *in* the fog, not on top of it
+.mist-ground {
+  --h: 22vh;
+  bottom: -7vh;
+  background-image: url('/art/mist-front.png');
+  opacity: 0.4;
+  animation-duration: 90s;
+}
+
+@keyframes mist-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(var(--tile) * -1)); }
+}
+
+/* ---------- vertical Japanese lines dissolving into the mist ---------- */
+
+.glyphs {
+  position: absolute;
+  inset: 0;
+}
+
+.glyph {
+  --o: 0.5;
+
+  position: absolute;
+  bottom: calc(100% - var(--horizon) + var(--rise));
+  writing-mode: vertical-rl;
+  font-family: var(--font-jp);
+  line-height: 1;
+  letter-spacing: 0.25em;
+  white-space: nowrap;
+  color: var(--c-red);
+  mix-blend-mode: screen;
+  opacity: var(--o); // the animation fades it in and out
+  // fade in from the top, melt into the fog at the bottom
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 68%, transparent 100%);
+  animation-name: glyph-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+
+  &[data-depth='0'] {
+    --o: 0.45;
+    color: #c4122f;
+    filter: blur(1.4px);
+  }
+
+  &[data-depth='1'] {
+    --o: 0.65;
+    filter: blur(0.4px);
+    text-shadow: 0 0 10px rgba(255, 31, 61, 0.7);
+  }
+
+  &[data-depth='2'] {
+    --o: 0.85;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--c-red-hot);
+    text-shadow: 0 0 14px rgba(255, 31, 61, 0.55);
+  }
+}
+
+@keyframes glyph-rise {
+  0% { transform: translateY(5vh); opacity: 0; }
+  25%, 70% { opacity: var(--o); }
+  100% { transform: translateY(-5vh); opacity: 0; }
+}
+
+/* ---------- light rain (behind the girl, through the mist) ---------- */
+
+.rain {
+  position: absolute;
+  inset: 0;
+}
+
+.drop {
+  position: absolute;
+  top: -30px;
+  width: 2px;
+  background: linear-gradient(to bottom, transparent, rgba(255, 77, 100, 0.8));
+  opacity: 0.42;
+  mix-blend-mode: screen;
+  animation: rain-fall linear infinite;
+
+  &.near {
+    width: 3px;
+    background: linear-gradient(to bottom, transparent, rgba(255, 194, 203, 0.8));
+    opacity: 0.55;
+  }
+}
+
+@keyframes rain-fall {
+  to { transform: translateY(calc(100vh + 40px)); }
+}
+
+/* ---------- seated girl (sfondo.png) ---------- */
+
+.girl {
+  position: absolute;
+  right: var(--girl-right);
+  bottom: var(--girl-bottom);
+  width: var(--girl-w);
+  height: var(--girl-h);
+}
+
+// dark contact shadow + red floor bounce under her
+.girl-shadow {
+  position: absolute;
+  left: -4%;
+  right: 0;
+  bottom: -6%;
+  height: 22%;
+  background:
+    radial-gradient(ellipse 50% 32% at 50% 55%, rgba(0, 0, 0, 0.8), transparent 100%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 31, 61, 0.22), transparent 100%);
+}
+
+.girl-sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  // thin rim light so the black outfit reads against the dark scene, then a wide glow
+  filter:
+    drop-shadow(0 0 1.5px rgba(255, 77, 100, 0.7))
+    drop-shadow(0 0 22px rgba(255, 31, 61, 0.3));
+}
+
+/* ---------- CRT window floating over her legs (finestra.png) ---------- */
+
+.crt-window {
+  position: absolute;
+  right: var(--win-right);
+  bottom: var(--win-bottom);
+  width: var(--win-w);
+  border: 3px solid var(--c-red);
+  background: #0a0205;
+  box-shadow: 6px 6px 0 rgba(255, 31, 61, 0.35), 0 0 40px rgba(255, 31, 61, 0.25);
+  animation: drift 9s ease-in-out infinite;
+}
+
+// light from the screen spilling onto her legs
+.crt-glow {
+  position: absolute;
+  right: calc(var(--win-right) - var(--win-w) * 0.6);
+  bottom: calc(var(--girl-bottom) + var(--girl-h) * 0.18);
+  width: calc(var(--win-w) * 2.2);
+  height: calc(var(--girl-h) * 0.4);
+  background: radial-gradient(ellipse 50% 50% at 50% 40%, rgba(255, 77, 100, 0.28), transparent 100%);
+  mix-blend-mode: screen;
+  animation: crt-flicker 3s steps(2) infinite;
+}
+
+.crt-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 6px;
+  background: var(--c-red);
+  color: var(--c-black);
+  font-family: var(--font-pixel);
+  font-size: 8px;
+}
+
+.crt-buttons {
+  display: flex;
+  gap: 3px;
+
+  i {
+    width: 8px;
+    height: 8px;
+    background: var(--c-black);
+  }
+}
+
+.crt-screen {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #3a0714, #0a0205 75%);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0 2px, transparent 2px 4px);
+    animation: crt-flicker 3s steps(2) infinite;
+  }
+}
+
+.crt-girl {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* signal glitch: shifted bands + red/black pixels on the face (driven from the component) */
+
+.crt-screen.glitching .crt-girl {
+  animation: crt-jitter 0.12s steps(1) infinite;
+}
+
+@keyframes crt-jitter {
+  0% { transform: translateX(0.78%); }       // one art pixel
+  50% { transform: translate(-0.78%, 0.78%); }
+}
+
+.glitch-slice {
+  position: absolute;
+  inset: 0;
+  background: url('/art/finestra.png') 0 0 / 100% 100%;
+  image-rendering: pixelated;
+
+  // darker copy of the band: stays inside the red/black palette
+  &.dark { filter: brightness(0.4); }
+}
+
+.glitch-block {
+  position: absolute;
+}
+
+@keyframes crt-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.75; }
+}
+
+@keyframes drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* ---------- falling pixel petals ---------- */
+
+.petal {
+  position: absolute;
+  top: -20px;
+  background: var(--c-red-hot);
+  box-shadow: 0 0 6px rgba(255, 31, 61, 0.7);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  animation-name: fall;
+  animation-timing-function: steps(60);
+  animation-iteration-count: infinite;
+}
+
+@keyframes fall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translate(var(--drift), 110vh) rotate(360deg); opacity: 0.2; }
+}
+
+/* ---------- CRT overlays ---------- */
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.75) 100%);
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 900px) {
+  :host {
+    --scene-center: 50%;
+    --girl-w: 135vw;
+    --girl-right: -45vw;
+  }
+
+  .girl { opacity: 0.45; }
+  .crt-window, .crt-glow, .kanji, .glyph[data-depth='0'] { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
+  .petals, .rain { display: none; }
+}

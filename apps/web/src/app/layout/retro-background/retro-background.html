@@ -1,0 +1,120 @@
+<div class="sky"></div>
+
+<div class="stars">
+  @for (star of stars; track $index) {
+    <span
+      class="star"
+      [style.left.%]="star.x"
+      [style.top.%]="star.y"
+      [style.width.px]="star.size"
+      [style.height.px]="star.size"
+      [style.animation-delay.s]="star.delay"
+      [style.animation-duration.s]="star.duration"
+    ></span>
+  }
+</div>
+
+<div class="sun"></div>
+
+<div class="city">
+  @for (b of buildings; track $index) {
+    <div class="building" [style.width.px]="b.width" [style.height.px]="b.height">
+      @for (w of b.windows; track $index) {
+        <span class="window" [style.left.px]="w.x" [style.top.px]="w.y" [style.animation-delay.s]="w.delay"></span>
+      }
+    </div>
+  }
+</div>
+
+<div class="floor"><div class="grid"></div></div>
+<div class="horizon-glow"></div>
+
+<!-- mist + vertical Japanese lines: back mist, glyphs, front mist -->
+<div class="mist mist-back"></div>
+
+<div class="glyphs">
+  @for (g of glyphs; track $index) {
+    <span
+      class="glyph"
+      [attr.data-depth]="g.depth"
+      [style.left.vw]="g.x"
+      [style.--rise]="g.rise + 'vh'"
+      [style.font-size.px]="g.size"
+      [style.animation-delay.s]="g.delay"
+      [style.animation-duration.s]="g.duration"
+    >{{ g.text }}</span>
+  }
+</div>
+
+<div class="rain">
+  @for (d of rain; track $index) {
+    <span
+      class="drop"
+      [class.near]="d.near"
+      [style.left.%]="d.x"
+      [style.height.px]="d.length"
+      [style.animation-delay.s]="d.delay"
+      [style.animation-duration.s]="d.duration"
+    ></span>
+  }
+</div>
+
+<div class="mist mist-front"></div>
+
+<div class="kanji">ウィジェッティ</div>
+
+<div class="girl">
+  <div class="girl-shadow"></div>
+  <img class="girl-sprite" src="art/sfondo.png" alt="" width="323" height="210" />
+</div>
+
+<div class="crt-glow"></div>
+
+<div class="crt-window">
+  <div class="crt-bar">
+    <span class="crt-title">ASUKA.EXE</span>
+    <span class="crt-buttons"><i></i><i></i><i></i></span>
+  </div>
+  <div class="crt-screen" [class.glitching]="glitch() !== null">
+    <img class="crt-girl" src="art/finestra.png" alt="" width="128" height="128" />
+    @if (glitch(); as g) {
+      @for (s of g.slices; track $index) {
+        <span
+          class="glitch-slice"
+          [class.dark]="s.dark"
+          [style.clip-path]="'inset(' + s.top + '% 0 ' + (100 - s.top - s.height) + '% 0)'"
+          [style.transform]="'translateX(' + s.shift + '%)'"
+        ></span>
+      }
+      @for (b of g.blocks; track $index) {
+        <span
+          class="glitch-block"
+          [style.left.%]="b.x"
+          [style.top.%]="b.y"
+          [style.width.%]="b.w"
+          [style.height.%]="b.h"
+          [style.background]="b.color"
+        ></span>
+      }
+    }
+  </div>
+</div>
+
+<div class="mist mist-ground"></div>
+
+<div class="petals">
+  @for (p of petals; track $index) {
+    <span
+      class="petal"
+      [style.left.%]="p.x"
+      [style.width.px]="p.size"
+      [style.height.px]="p.size"
+      [style.--drift]="p.drift + 'px'"
+      [style.animation-delay.s]="p.delay"
+      [style.animation-duration.s]="p.duration"
+    ></span>
+  }
+</div>
+
+<div class="scanlines"></div>
+<div class="vignette"></div>
