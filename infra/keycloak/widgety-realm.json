@@ -4,7 +4,7 @@
   "enabled": true,
   "registrationAllowed": true,
   "registrationEmailAsUsername": false,
-  "loginWithEmailAllowed": true,
+  "loginWithEmailAllowed": false,
   "duplicateEmailsAllowed": false,
   "resetPasswordAllowed": false,
   "rememberMe": true,
@@ -13,19 +13,27 @@
   "accessTokenLifespan": 300,
   "ssoSessionIdleTimeout": 1800,
   "ssoSessionMaxLifespan": 36000,
-  "passwordPolicy": "length(8)",
+  "passwordPolicy": "length(4)",
+  "loginTheme": "widgety",
   "roles": {
     "realm": [
       { "name": "user", "description": "Utente registrato: dashboard, installazione plugin, rating, voti" },
-      { "name": "admin", "description": "Amministratore: catalogo plugin, roadmap, moderazione, utenti" }
+      { "name": "admin", "description": "Amministratore: catalogo plugin, roadmap, moderazione, utenti" },
+      { "name": "offline_access", "description": "${role_offline-access}" },
+      { "name": "uma_authorization", "description": "${role_uma_authorization}" },
+      {
+        "name": "default-roles-widgety",
+        "description": "Ruoli assegnati a ogni nuovo utente (anche a chi si registra)",
+        "composite": true,
+        "composites": {
+          "realm": ["offline_access", "uma_authorization", "user"],
+          "client": { "account": ["view-profile", "manage-account"] }
+        }
+      }
     ]
   },
   "defaultRole": {
-    "name": "default-roles-widgety",
-    "composite": true,
-    "composites": {
-      "realm": ["offline_access", "uma_authorization", "user"]
-    }
+    "name": "default-roles-widgety"
   },
   "clients": [
     {
@@ -33,6 +41,8 @@
       "name": "Widgety Web (Angular)",
       "enabled": true,
       "publicClient": true,
+      "rootUrl": "http://localhost:4200",
+      "baseUrl": "http://localhost:4200/",
       "protocol": "openid-connect",
       "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
@@ -50,22 +60,31 @@
     {
       "username": "admin",
       "email": "admin@widgety.local",
-      "firstName": "Admin",
-      "lastName": "Widgety",
       "enabled": true,
       "emailVerified": true,
-      "credentials": [{ "type": "password", "value": "admin1234", "temporary": false }],
+      "credentials": [{ "type": "password", "value": "1234", "temporary": false }],
       "realmRoles": ["default-roles-widgety", "admin"]
     },
     {
-      "username": "demo",
-      "email": "demo@widgety.local",
-      "firstName": "Demo",
-      "lastName": "User",
+      "username": "mentaldora",
+      "email": "mentaldora@widgety.local",
       "enabled": true,
       "emailVerified": true,
-      "credentials": [{ "type": "password", "value": "demo1234", "temporary": false }],
+      "credentials": [{ "type": "password", "value": "1234", "temporary": false }],
       "realmRoles": ["default-roles-widgety"]
     }
-  ]
+  ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"permissions\":{\"view\":[\"admin\"],\"edit\":[\"admin\"]},\"multivalued\":false}],\"groups\":[{\"name\":\"user-metadata\",\"displayHeader\":\"User metadata\",\"displayDescription\":\"Attributes, which refer to user metadata\"}]}"
+          ]
+        }
+      }
+    ]
+  }
 }

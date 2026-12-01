@@ -1,8 +1,8 @@
-<nav class="isle" aria-label="Main navigation">
+<nav #isle class="isle" aria-label="Main navigation">
   <div class="frame">
     <div class="inner">
       <a class="brand" routerLink="/dashboard">
-        <app-pixel-art class="brand-icon" [rows]="logoIcon" [palette]="iconPalette" />
+        <img class="brand-icon" src="favicon.ico" alt="" width="32" height="32" />
         <span class="brand-text" data-text="WIDGETY">WIDGETY</span>
         <span class="brand-jp">ウィジェッティ</span>
       </a>
@@ -30,12 +30,51 @@
         </ul>
       </ng-template>
 
-      <ng-container *ngTemplateOutlet="menu; context: { $implicit: mainItems }" />
+      <ng-container *ngTemplateOutlet="menu; context: { $implicit: mainItems() }" />
 
-      <div class="spacer"></div>
+      <!-- empty space: small window with the avatar of the logged-in user (none for guests).
+           It hides itself when the sidebar is too short to fit it. -->
+      <div class="spacer">
+        @if (auth.isLoggedIn()) {
+          <div class="mini-window" aria-hidden="true">
+            <div class="mini-bar">
+              <span class="mini-title">{{ profile.avatar().name }}</span>
+              <span class="mini-buttons"><i></i><i></i><i></i></span>
+            </div>
+            <div class="mini-screen">
+              <!-- re-created when the avatar changes, so it plays the "signal" animation again -->
+              @for (id of [profile.avatar().id]; track id) {
+                <img class="mini-girl" [src]="avatarSrc(id)" alt="" width="128" height="128" />
+              }
+            </div>
+          </div>
+        }
+      </div>
       <div class="divider" aria-hidden="true"></div>
 
-      <ng-container *ngTemplateOutlet="menu; context: { $implicit: accountItems }" />
+      @if (auth.isLoggedIn()) {
+        <ng-container *ngTemplateOutlet="menu; context: { $implicit: accountItems }" />
+      } @else {
+        <ul class="menu">
+          <li>
+            <button
+              #loginTrigger
+              type="button"
+              class="item"
+              [class.open]="loginOpen()"
+              aria-haspopup="dialog"
+              aria-controls="login-panel"
+              [attr.aria-expanded]="loginOpen()"
+              (click)="toggleLoginPanel()"
+            >
+              <span class="text">
+                <span class="label" data-text="Login">Login</span>
+                <span class="jp">ログイン</span>
+              </span>
+            </button>
+          </li>
+        </ul>
+      }
 
       <button
         type="button"
@@ -56,4 +95,14 @@
       </button>
     </div>
   </div>
+
+  @if (loginOpen()) {
+    <app-login-panel
+      #loginPanel
+      id="login-panel"
+      class="login-panel"
+      [style.top.px]="panelTop()"
+      (closed)="closeLoginPanel(true)"
+    />
+  }
 </nav>

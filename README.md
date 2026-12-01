@@ -99,7 +99,7 @@ How each characteristic is implemented in the code is described in
 | -------------- | --------------------------------------------------------- |
 | Client         | Angular 22 and TypeScript                                |
 | Server         | NestJS 12 on Node.js 24 and TypeScript                    |
-| Database       | PostgreSQL 17 (ORM: Prisma – *planned*)                |
+| Database       | PostgreSQL 17 (plain SQL with `pg`)                    |
 | Authentication | Keycloak 26 (OpenID Connect)                              |
 | Plugins        | TypeScript bundles loaded at runtime in sandboxed iframes |
 | Testing        | Vitest (unit), Playwright (end-to-end – *planned*)     |
@@ -126,7 +126,7 @@ changes reload the API and the web app automatically.
 | Web app                | http://localhost:4200                    |
 | API                    | http://localhost:3000                    |
 | Keycloak admin console | http://localhost:8080/admin              |
-| PostgreSQL             | `localhost:5432`, database `widgety` |
+| PostgreSQL             | `localhost:5433`, database `widgety` |
 
 ### Common commands
 

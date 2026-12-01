@@ -3,6 +3,8 @@
 #   postgres : database dell'app (widgety) + database di Keycloak (keycloak)
 #   keycloak : server di autenticazione OIDC, realm "widgety" importato al primo avvio
 #   deps     : esegue "npm install" e si chiude (api e web aspettano che finisca)
+#   keycloak-theme : compila il tema Widgety delle pagine di login (Keycloakify) e si chiude;
+#                    Keycloak aspetta che finisca e lo carica
 #   api      : NestJS in watch mode      -> http://localhost:3000
 #   web      : Angular dev server        -> http://localhost:4200
 #
@@ -27,6 +29,7 @@ x-node-dev: &node-dev
     - node_modules:/workspace/node_modules
     - web_node_modules:/workspace/apps/web/node_modules
     - api_node_modules:/workspace/apps/api/node_modules
+    - theme_node_modules:/workspace/apps/keycloak-theme/node_modules
 
 services:
   postgres:
@@ -38,7 +41,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${POSTGRES_PORT:-5433}:5432"
     volumes:
       # Volume persistente: i dati sopravvivono a "docker compose down" e ai riavvii
       - postgres-data:/var/lib/postgresql/data
@@ -68,9 +71,13 @@ services:
       - "${KEYCLOAK_PORT:-8080}:8080"
     volumes:
       - ./infra/keycloak:/opt/keycloak/data/import:ro
+      # Tema Widgety per login e registrazione, compilato dal servizio "keycloak-theme"
+      - ./apps/keycloak-theme/dist_keycloak/widgety-theme.jar:/opt/keycloak/providers/widgety-theme.jar:ro
     depends_on:
       postgres:
         condition: service_healthy
+      keycloak-theme:
+        condition: service_completed_successfully
 
   deps:
     <<: *node-dev
@@ -78,11 +85,37 @@ services:
     command: npm install --no-audit --no-fund
     restart: "no"
 
+  keycloak-theme:
+    <<: *node-dev
+    # Immagine con Maven e Java in più: servono a Keycloakify per creare il file .jar
+    build:
+      context: .
+      dockerfile: infra/docker/theme.Dockerfile
+    image: widgety-theme-builder
+    container_name: widgety-keycloak-theme
+    command: npm run build-keycloak-theme -w apps/keycloak-theme
+    restart: "no"
+    environment:
+      # Cache di Keycloakify sullo stesso disco di dist_keycloak/ (altrimenti non riesce a spostarci il .jar)
+      XDG_CACHE_HOME: /workspace/apps/keycloak-theme/.cache
+    volumes:
+      - .:/workspace
+      - node_modules:/workspace/node_modules
+      - web_node_modules:/workspace/apps/web/node_modules
+      - api_node_modules:/workspace/apps/api/node_modules
+      - theme_node_modules:/workspace/apps/keycloak-theme/node_modules
+      # Cache di Maven: i suoi plugin si scaricano una volta sola
+      - maven-cache:/root/.m2
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+
   api:
     <<: *node-dev
     container_name: widgety-api
     restart: unless-stopped
-    command: npm run start:dev -w apps/api
+    # Prima applica le migrazioni del database non ancora eseguite, poi avvia l'API
+    command: sh -c "npm run db:migrate -w apps/api && npm run start:dev -w apps/api"
     environment:
       PORT: 3000
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
@@ -115,3 +148,5 @@ volumes:
   node_modules:
   web_node_modules:
   api_node_modules:
+  theme_node_modules:
+  maven-cache:

@@ -1,0 +1,246 @@
+@use '../../shared/styles/pixel' as *;
+
+// Same pixel window as the sidebar and the login panel. The glow (filter) is on the
+// outer element: on the inner one the pixel corners (clip-path) would cut it off.
+.window-glow {
+  display: block;
+  max-width: 560px;
+  margin-top: 40px;
+  filter: drop-shadow(0 0 14px rgba(255, 31, 61, 0.35)) drop-shadow(8px 8px 0 rgba(255, 31, 61, 0.14));
+}
+
+.frame {
+  @include pixel-frame;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 22px;
+  @include pixel-body;
+}
+
+// Both columns are as tall as the avatar column: LOGOUT (bottom of the left one)
+// ends up level with CHANGE (bottom of the right one).
+.top {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.left {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* ---------- user info: key and value on the same baseline ---------- */
+
+.info {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 16px 24px;
+  margin: 0;
+}
+
+dt {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--c-red);
+}
+
+dd {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--c-text);
+}
+
+/* ---------- avatar in a small "window", like ASUKA.EXE ---------- */
+
+.avatar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  width: 140px;
+}
+
+.window {
+  border: 3px solid var(--c-red);
+  background: var(--c-black);
+  box-shadow: 0 0 14px rgba(255, 31, 61, 0.45), 6px 6px 0 var(--c-red-deep);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 5px;
+  background: var(--c-red);
+}
+
+.bar-title {
+  overflow: hidden;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  line-height: 1;
+  color: var(--c-black);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bar-buttons {
+  display: flex;
+  flex: none;
+  gap: 3px;
+
+  i {
+    width: 6px;
+    height: 6px;
+    background: var(--c-black);
+  }
+}
+
+.avatar-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+// CHANGE and LOGOUT: same size, so their bottoms line up
+.change,
+.logout {
+  padding: 9px 10px;
+  font-size: 8px;
+}
+
+/* ---------- avatar picker ---------- */
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 2px dashed var(--c-red-dim);
+  animation: picker-in 0.2s steps(4) both;
+}
+
+@keyframes picker-in {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 -10px 0); }
+}
+
+.picker-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.picker-title {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--c-text);
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 8px;
+    background: var(--c-red);
+  }
+}
+
+.jp {
+  font-family: var(--font-jp);
+  font-size: 11px;
+  color: #b3263d;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 12px;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 6px;
+  font: inherit;
+  color: var(--c-muted);
+  background: rgba(5, 1, 3, 0.6);
+  border: 2px solid var(--c-red-dim);
+  cursor: pointer;
+
+  img {
+    width: 64px;
+    height: 64px;
+    image-rendering: pixelated;
+  }
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    outline: none;
+    color: var(--c-text);
+    border-color: var(--c-red);
+    background: rgba(255, 31, 61, 0.1);
+  }
+
+  &.selected {
+    color: var(--c-black);
+    background: var(--c-red);
+    border-color: var(--c-red-hot);
+    box-shadow: 3px 3px 0 var(--c-red-deep);
+  }
+
+  &:disabled { cursor: wait; }
+}
+
+.option-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.status {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--c-muted);
+}
+
+.logout {
+  max-width: 220px;
+}
+
+/* ---------- small screens: avatar above the info ---------- */
+
+@media (max-width: 520px) {
+  .top {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .avatar {
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picker { animation: none; }
+}

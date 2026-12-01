@@ -19,12 +19,9 @@ INDIRIZZI
 Web app:     http://localhost:4200
 API:         http://localhost:3000
 Keycloak:    http://localhost:8080/admin
-Database:    localhost:5432
+Database:    localhost:5433   (5433 perché la 5432 è del PostgreSQL di Windows)
 
-Account Keycloak:     admin / admin
-Utente admin:         admin / admin1234
-Utente normale:       demo / demo1234
-Database:             widgety / widgety
+Utenti e password:    vedi utenti.txt
 
 
 LOG
@@ -34,6 +31,25 @@ API:         docker compose logs -f api
 Web app:     docker compose logs -f web
 Keycloak:    docker compose logs -f keycloak
 Database:    docker compose logs -f postgres
+
+
+DATABASE
+-----------------
+Entrare nel DB da terminale:   docker compose exec postgres psql -U widgety -d widgety
+
+Dentro psql:
+  \dt                        elenco delle tabelle
+  \d nome_tabella            colonne e vincoli di una tabella
+  SELECT * FROM plugins;     vedere i dati (ricordarsi il ; finale)
+  \q                         uscire
+
+
+TEMA DELLE PAGINE DI LOGIN (Keycloakify)
+----------------------------------------
+Codice del tema:           apps/keycloak-theme/src/login/  (Template.tsx, main.css, i18n.ts)
+Dopo averlo modificato:    docker compose run --rm keycloak-theme
+                           docker compose restart keycloak
+(la compilazione dura circa un minuto; a ogni "docker compose up" viene rifatta da sola)
 
 
 LIBRERIE

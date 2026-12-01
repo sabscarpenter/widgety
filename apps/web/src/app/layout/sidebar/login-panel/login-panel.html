@@ -1,0 +1,25 @@
+<div class="frame">
+  <div class="inner">
+    <header class="head">
+      <span class="title" id="login-panel-title">ACCOUNT</span>
+      <button type="button" class="close" aria-label="Close" (click)="closed.emit()">X</button>
+    </header>
+    <span class="jp-title">アカウント</span>
+
+    <p class="msg">
+      Log in to install plugins, rate them and vote on the roadmap.<span class="cursor" aria-hidden="true"></span>
+    </p>
+
+    <div class="actions">
+      <button #firstAction type="button" class="px-btn primary" (click)="auth.login()">
+        <span>LOGIN</span><span class="jp">ログイン</span>
+      </button>
+
+      <span class="or" aria-hidden="true">NEW HERE?</span>
+
+      <button type="button" class="px-btn" (click)="auth.register()">
+        <span>SIGN UP</span><span class="jp">とうろく</span>
+      </button>
+    </div>
+  </div>
+</div>

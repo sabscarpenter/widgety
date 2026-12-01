@@ -1,0 +1,87 @@
+<app-page-header title="PROFILE" jp="プロフィール" />
+
+<!-- pixel window, opens with the same animation as the login panel (.px-window-open) -->
+<section class="window-glow px-window-open">
+  <div class="frame">
+  <div class="card">
+  @if (store.profile(); as p) {
+    <div class="top">
+      <!-- left: user data, LOGOUT at the bottom (level with CHANGE) -->
+      <div class="left">
+        <dl class="info">
+          <dt>USER</dt>
+          <dd>{{ p.username }}</dd>
+          <dt>ROLE</dt>
+          <dd>{{ auth.isAdmin() ? 'ADMIN' : 'USER' }}</dd>
+          <dt>SINCE</dt>
+          <dd>{{ p.createdAt | date: 'dd.MM.yyyy' }}</dd>
+        </dl>
+        <ng-container *ngTemplateOutlet="logoutButton" />
+      </div>
+
+      <div class="avatar">
+        <!-- same look as the ASUKA.EXE window of the background and of the sidebar -->
+        <div class="window">
+          <div class="bar">
+            <span class="bar-title">{{ store.avatar().name }}</span>
+            <span class="bar-buttons" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+          <img class="avatar-img" [src]="avatarSrc(p.avatar)" alt="Your avatar" width="128" height="128" />
+        </div>
+
+        <button
+          type="button"
+          class="px-btn change"
+          aria-controls="avatar-picker"
+          [attr.aria-expanded]="pickerOpen()"
+          (click)="togglePicker()"
+        >
+          <span>{{ pickerOpen() ? 'CLOSE' : 'CHANGE' }}</span><span class="jp">アバター</span>
+        </button>
+      </div>
+    </div>
+
+    @if (pickerOpen()) {
+      <div class="picker" id="avatar-picker">
+        <div class="picker-head">
+          <span class="picker-title">SELECT AVATAR</span>
+          <span class="jp">アバターをえらぶ</span>
+        </div>
+
+        <div class="options" role="radiogroup" aria-label="Avatars">
+          @for (a of store.avatars(); track a.id) {
+            <button
+              type="button"
+              class="option"
+              role="radio"
+              [class.selected]="a.id === p.avatar"
+              [attr.aria-checked]="a.id === p.avatar"
+              [disabled]="saving()"
+              (click)="chooseAvatar(a.id)"
+            >
+              <img [src]="avatarSrc(a.id)" [alt]="a.name" width="64" height="64" />
+              <span class="option-name">{{ a.name }}</span>
+            </button>
+          }
+        </div>
+
+        @if (saveError()) {
+          <p class="status">! COULD NOT SAVE THE AVATAR</p>
+        }
+      </div>
+    }
+  } @else if (store.loadError()) {
+    <p class="status">! COULD NOT LOAD PROFILE</p>
+    <ng-container *ngTemplateOutlet="logoutButton" />
+  } @else {
+    <p class="status">LOADING...</p>
+  }
+  </div>
+  </div>
+</section>
+
+<ng-template #logoutButton>
+  <button type="button" class="px-btn logout" (click)="auth.logout()">
+    <span>LOGOUT</span><span class="jp">ログアウト</span>
+  </button>
+</ng-template>

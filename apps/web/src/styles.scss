@@ -55,3 +55,69 @@ body {
 * {
   scrollbar-color: var(--c-red-dim) var(--c-black);
 }
+
+/* pixel buttons, shared by panels and pages */
+.px-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--c-text);
+  background: transparent;
+  border: 2px solid var(--c-red-dim);
+  cursor: pointer;
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
+
+  .jp {
+    font-family: var(--font-jp);
+    font-size: 11px;
+    color: #b3263d;
+  }
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    background: rgba(255, 31, 61, 0.1);
+    border-color: var(--c-red);
+  }
+
+  &.primary {
+    color: var(--c-black);
+    background: var(--c-red);
+    border-color: var(--c-red-hot);
+    box-shadow: 4px 4px 0 var(--c-red-deep);
+
+    .jp { color: rgba(5, 1, 3, 0.7); }
+
+    &:hover,
+    &:focus-visible {
+      background: var(--c-red-hot);
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 var(--c-red-deep);
+    }
+
+    &:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--c-red-deep);
+    }
+  }
+}
+
+/* pixel windows (login panel, profile): open from left to right in pixel steps.
+   The -40px keep the glow around the window visible once it is open. */
+@keyframes px-window-open {
+  from { clip-path: inset(-40px 100% -40px -40px); }
+  to { clip-path: inset(-40px -40px -40px -40px); }
+}
+
+.px-window-open {
+  animation: px-window-open 0.24s steps(6) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .px-window-open { animation: none; }
+}

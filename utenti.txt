@@ -1,0 +1,36 @@
+WIDGETY - UTENTI
+============================================
+
+
+UTENTI DELL'APP
+-----------------------------------------------------------
+Ruolo          Username       Password
+Admin          admin          1234
+Utente         mentaldora     1234
+
+Chi si registra dalla pagina "Sign up" diventa un utente normale (ruolo "user").
+La password deve avere almeno 4 caratteri.
+
+
+CONSOLE DI KEYCLOAK (http://localhost:8080/admin)
+-------------------------------------------------
+Username       Password
+admin          admin
+
+Serve a gestire utenti e ruoli. ATTENZIONE: questo "admin" è un account diverso
+dall'admin dell'app, anche se ha lo stesso nome.
+Per rendere admin un utente: realm "widgety" -> Users -> utente -> Role mapping
+-> Assign role -> "admin".
+
+
+DATABASE
+-------------------------------------
+Database       Username       Password
+widgety        widgety        widgety
+
+
+DOVE SONO DEFINITI
+------------------
+Utenti dell'app:     infra/keycloak/widgety-realm.json (usato solo al primo avvio)
+Console Keycloak:    .env (KEYCLOAK_ADMIN, KEYCLOAK_ADMIN_PASSWORD)
+Database:            .env (POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB)

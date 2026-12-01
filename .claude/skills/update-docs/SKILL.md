@@ -72,7 +72,7 @@ Se una sottosezione non ha ancora contenuto reale, scrivi una riga *Not implemen
     come è implementato: configurazione Keycloak (infra/keycloak), login nel client,
     verifica JWT e controllo ruoli nell'API; diagramma di sequenza Mermaid del login
 ### Data model
-    entità, relazioni e vincoli (dallo schema Prisma quando esiste); diagramma ER Mermaid
+    entità, relazioni e vincoli (dai file SQL in apps/api/db/migrations/); diagramma ER Mermaid
 ### Runtime & infrastructure
     servizi Docker Compose, immagine di sviluppo, volumi e persistenza, hot reload, variabili .env
 ### Testing

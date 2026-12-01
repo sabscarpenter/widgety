@@ -1,0 +1,9 @@
+<!doctype html>
+<!-- Usata da Keycloak in un iframe nascosto per controllare, all'avvio, se l'utente ha già una sessione. -->
+<html>
+  <body>
+    <script>
+      parent.postMessage(location.href, location.origin);
+    </script>
+  </body>
+</html>

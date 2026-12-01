@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminGuard, loggedInGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
@@ -20,11 +21,13 @@ export const routes: Routes = [
   {
     path: 'admin',
     title: 'Admin · Widgety',
+    canActivate: [adminGuard],
     loadComponent: () => import('./pages/admin/admin').then((m) => m.AdminPage),
   },
   {
     path: 'profile',
     title: 'Profile · Widgety',
+    canActivate: [loggedInGuard],
     loadComponent: () => import('./pages/profile/profile').then((m) => m.ProfilePage),
   },
   { path: '**', redirectTo: 'dashboard' },

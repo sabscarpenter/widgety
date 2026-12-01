@@ -3,7 +3,7 @@
 # viene montato dal tuo PC (bind mount) così ogni modifica è visibile subito nel container.
 FROM node:24-slim
 
-# openssl: serve a Prisma (ORM che useremo nell'API)
+# openssl, ca-certificates: certificati e strumenti TLS per le connessioni sicure
 # procps:  fornisce "ps", usato da "nest start --watch" per chiudere il vecchio processo
 #          a ogni riavvio (senza, il processo resta vivo e la porta 3000 risulta occupata)
 RUN apt-get update \
