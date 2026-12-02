@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { PageTransition } from './core/page-transition';
 import { RetroBackground } from './layout/retro-background/retro-background';
 import { Sidebar } from './layout/sidebar/sidebar';
 
@@ -10,4 +11,6 @@ import { Sidebar } from './layout/sidebar/sidebar';
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class App {}
+export class App {
+  protected readonly transition = inject(PageTransition);
+}

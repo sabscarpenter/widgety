@@ -1,0 +1,129 @@
+.timer {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 9px;
+  height: 100%;
+  padding: 10px 12px;
+  overflow-y: auto;
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.presets .w-btn {
+  padding: 5px 2px;
+  font-size: 7px;
+}
+
+.display {
+  font-family: var(--font-pixel);
+  font-size: clamp(26px, 14vw, 52px);
+  line-height: 1;
+  text-align: center;
+  color: var(--c-text);
+  text-shadow: 3px 3px 0 var(--c-red), 6px 6px 0 var(--c-red-deep);
+}
+
+.state {
+  text-align: center;
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 2px;
+  height: 10px;
+}
+
+.progress span {
+  background: var(--c-red-deep);
+}
+
+.progress span.on {
+  background: var(--c-red);
+  box-shadow: 0 0 6px rgba(255, 31, 61, 0.6);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.controls .w-btn {
+  min-height: 30px;
+}
+
+.custom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.custom .w-input {
+  width: 64px;
+}
+
+/* voice selector + test button: same height, on the same line */
+.voice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.voice select,
+.voice .w-btn {
+  height: 28px;
+  margin: 0;
+}
+
+.voice select {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.voice .w-btn {
+  flex: none;
+  width: 28px;
+  min-height: 0;
+  padding: 0;
+  font-size: 10px;
+}
+
+.voice option,
+.voice optgroup {
+  color: var(--c-text);
+  background: var(--c-black);
+}
+
+.voice optgroup {
+  color: var(--c-red);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* time's up: the digits blink */
+.finished .display {
+  animation: blink 0.5s steps(1) infinite;
+}
+
+.running .display {
+  text-shadow: 3px 3px 0 var(--c-red), 6px 6px 0 var(--c-red-deep), 0 0 18px rgba(255, 31, 61, 0.55);
+}
+
+@keyframes blink {
+  50% { color: var(--c-red); }
+}

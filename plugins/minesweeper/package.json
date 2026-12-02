@@ -1,0 +1,21 @@
+{
+  "name": "@widgety/plugin-minesweeper",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "icon": "widgety-icon bomb icon.svg"
+  },
+  "dependencies": {
+    "@widgety/plugin-sdk": "*"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.2"
+  }
+}

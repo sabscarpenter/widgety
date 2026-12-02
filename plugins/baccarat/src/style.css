@@ -1,0 +1,456 @@
+.bc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 8px 10px;
+  overflow-y: auto;
+}
+
+/* sections keep their size (never squeezed one over the other) */
+.bc > * {
+  flex-shrink: 0;
+}
+
+.bc > .w-status:empty {
+  display: none;
+}
+
+/* ---------- top bar: chips, last results, best, rules ---------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--c-text);
+  text-shadow: 2px 2px 0 var(--c-red-deep);
+}
+
+.coin {
+  width: 12px;
+  height: 12px;
+  background: var(--c-red);
+  box-shadow: inset 0 0 0 2px #ffd9de, inset 0 0 0 3px var(--c-red), 0 0 6px rgba(255, 31, 61, 0.6);
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+
+/* bead road: the last results as small squares */
+.road {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bead {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 8px;
+  height: 8px;
+  font-family: var(--font-pixel);
+  font-size: 5px;
+  font-style: normal;
+  line-height: 1;
+}
+
+.bead.P { color: #ffd9de; background: var(--c-red); }
+.bead.B { color: var(--c-black); background: #ffd9de; }
+.bead.T { color: var(--c-text); background: var(--c-red-dim); }
+
+.best {
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+
+.top .w-btn.icon {
+  min-width: 20px;
+  min-height: 20px;
+  padding: 3px;
+}
+
+/* ---------- table: PLAYER | BANKER ---------- */
+
+.table {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 2px 6px;
+  border: 2px dashed var(--c-red-dim);
+}
+
+/* the winning side lights up when the cards are all out */
+.side.won {
+  animation: side-win 0.3s steps(2) both;
+  animation-delay: var(--reveal, 0s);
+}
+
+@keyframes side-win {
+  to {
+    border-style: solid;
+    border-color: var(--c-red);
+    box-shadow: 0 0 10px rgba(255, 31, 61, 0.5);
+  }
+}
+
+.side-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 13px; /* the same with and without the score: the table never moves */
+}
+
+.total {
+  padding: 2px 4px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: var(--c-black);
+  background: var(--c-text);
+}
+
+.cards {
+  --card-w: 40px;
+  display: flex;
+  min-height: 54px;
+}
+
+/* ---------- cards ---------- */
+
+.card {
+  position: relative;
+  flex: none;
+  width: var(--card-w);
+  height: 54px;
+  background: #ffe8ec;
+  border: 2px solid var(--c-black);
+  box-shadow: 2px 2px 0 var(--c-red-deep);
+}
+
+.card + .card {
+  margin-left: -16px;
+}
+
+.card.red { color: var(--c-red); }
+.card.black { color: #1a070c; }
+
+.corner {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.rank {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1;
+}
+
+.pip {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  display: flex;
+}
+
+.card.deal {
+  animation: deal-in 0.24s steps(5) both;
+}
+
+@keyframes deal-in {
+  from { transform: translate(60px, -40px) rotate(12deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* ---------- message ---------- */
+
+.message {
+  height: 12px; /* one line, always the same height */
+  overflow: hidden;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 12px;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-muted);
+}
+
+.message.late {
+  animation: appear 0.2s steps(2) both;
+  animation-delay: var(--reveal, 0s);
+}
+
+.message.win {
+  color: var(--c-text);
+  text-shadow: 2px 2px 0 var(--c-red), 0 0 10px rgba(255, 31, 61, 0.7);
+}
+
+.message.lose {
+  color: var(--c-red);
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- betting spots ---------- */
+
+.spots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+}
+
+.spot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.spot:disabled {
+  cursor: default;
+}
+
+.ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 36px;
+  border: 2px dashed var(--c-red-dim);
+  border-radius: 50%;
+}
+
+.spot.player .ring,
+.spot.banker .ring {
+  border-style: solid;
+}
+
+.spot.selected .ring {
+  border: 2px solid var(--c-text);
+  box-shadow: 0 0 10px rgba(255, 77, 100, 0.7);
+}
+
+.spot:focus-visible {
+  outline: none;
+}
+
+.spot:focus-visible .ring {
+  border-color: var(--c-red-hot);
+}
+
+.spot.won .ring {
+  animation: side-win 0.3s steps(2) both;
+  animation-delay: var(--reveal, 0s);
+}
+
+.spot-label {
+  font-family: var(--font-pixel);
+  font-size: 5px;
+  line-height: 1.2;
+  color: var(--c-red);
+  white-space: nowrap;
+}
+
+.spot.selected .spot-label {
+  color: var(--c-text);
+}
+
+.spot-pays {
+  font-family: var(--font-pixel);
+  font-size: 5px;
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+
+.spot.off .spot-pays {
+  color: var(--c-red-dim);
+}
+
+/* ---------- controls ---------- */
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 5px;
+  min-height: 53px; /* as tall as the betting controls, also when only NEW HAND is left */
+  margin-top: auto;
+}
+
+.controls .w-btn {
+  min-height: 24px;
+  padding: 5px 6px;
+  font-size: 7px;
+}
+
+.bet-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.bet-row .w-btn.icon {
+  min-width: 22px;
+}
+
+.bet-now {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.amount {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--c-text);
+}
+
+.deal-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 5px;
+}
+
+/* ---------- rules ---------- */
+
+.rules {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  overflow-y: auto;
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 31, 61, 0.05) 0 2px, transparent 2px 4px),
+    rgba(10, 2, 5, 0.97);
+  animation: rules-in 0.2s steps(4) both;
+}
+
+@keyframes rules-in {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.rules ul {
+  margin: 0 0 4px;
+  padding-left: 14px;
+  font-size: 15px;
+  line-height: 1.15;
+  color: var(--c-text);
+}
+
+.rules .w-btn {
+  margin-top: auto;
+}
+
+/* ---------- short slots: everything still fits in one screen ---------- */
+
+@media (max-height: 330px) {
+  .bc {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .cards {
+    --card-w: 32px;
+    min-height: 44px;
+  }
+
+  .card {
+    height: 44px;
+  }
+
+  .card + .card {
+    margin-left: -14px;
+  }
+
+  .pip svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .side {
+    padding: 2px 2px 4px;
+  }
+
+  .ring {
+    height: 32px;
+  }
+
+  .controls .w-btn {
+    min-height: 20px;
+    padding: 3px 5px;
+  }
+
+  .controls {
+    min-height: 45px;
+  }
+}
+
+/* ---------- narrow slots ---------- */
+
+@media (max-width: 280px) {
+  .bc {
+    padding: 6px;
+  }
+
+  .message {
+    font-size: 6px;
+  }
+
+  .chips {
+    font-size: 9px;
+  }
+
+  .ring {
+    width: 36px;
+  }
+
+  .bet-row,
+  .deal-row {
+    gap: 3px;
+  }
+
+  .controls .w-btn {
+    padding: 3px 4px;
+    font-size: 6px;
+  }
+}

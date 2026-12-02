@@ -1,0 +1,146 @@
+<app-page-header title="PLUGIN STORE" jp="プラグインストア" />
+
+<div class="store">
+  <!-- catalog window, same opening animation as the profile -->
+  <section class="window-glow px-window-open catalog" aria-labelledby="catalog-title">
+    <div class="frame">
+      <div class="card">
+        <div class="head">
+          <span class="head-title" id="catalog-title">CATALOG</span>
+          <span class="jp">カタログ</span>
+          @if (plugins.catalog(); as catalog) {
+            <span class="head-count">{{ catalog.length }} PLUGINS</span>
+          }
+        </div>
+
+        @if (plugins.catalog(); as catalog) {
+          <ul class="list">
+            @for (p of catalog; track p.id) {
+              <li>
+                <button
+                  type="button"
+                  class="item"
+                  [class.selected]="p.id === selectedId()"
+                  [attr.aria-pressed]="p.id === selectedId()"
+                  aria-controls="plugin-details"
+                  (click)="select(p.id)"
+                >
+                  <span class="icon">
+                    @if (p.icon) {
+                      <img [src]="iconUrl(p.icon)" alt="" width="40" height="40" />
+                    }
+                  </span>
+                  <span class="item-text">
+                    <span class="item-name">{{ p.name }}</span>
+                    <span class="item-meta">
+                      v{{ p.version }} · ★ {{ p.rating.average ?? '-' }} · {{ p.installs }} INST.
+                    </span>
+                  </span>
+                  @if (p.installed) {
+                    <span class="tag">INSTALLED</span>
+                  }
+                </button>
+              </li>
+            } @empty {
+              <li class="status">NO PLUGINS AVAILABLE</li>
+            }
+          </ul>
+        } @else if (plugins.catalogError()) {
+          <p class="status">! COULD NOT LOAD THE STORE</p>
+          <button type="button" class="px-btn retry" (click)="plugins.loadCatalog()"><span>RETRY</span></button>
+        } @else {
+          <p class="status">LOADING...</p>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- details window: re-created every time another plugin is chosen. The old one closes
+       (px-window-close) on top of the new one, which opens in the same place. -->
+  <div class="details-area">
+    @for (p of selected() ? [selected()!] : []; track p.id) {
+      <section
+        class="window-glow px-window-open details"
+        animate.leave="px-window-close"
+        id="plugin-details"
+        [attr.aria-label]="p.name + ' details'"
+      >
+        <div class="frame">
+          <div class="card">
+            <div class="exe">
+              <div class="exe-bar">
+                <span class="exe-title">{{ exeName(p.id) }}</span>
+                <button type="button" class="exe-close" (click)="selectedId.set(null)" aria-label="Close details">×</button>
+              </div>
+              <div class="exe-body">
+                @if (p.icon) {
+                  <img class="big-icon" [src]="iconUrl(p.icon)" alt="" width="64" height="64" />
+                }
+                <div class="title-block">
+                  <h2 class="name">{{ p.name }}</h2>
+                  <span class="version">VERSION {{ p.version }}</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="description">{{ p.description }}</p>
+
+            <dl class="stats">
+              <dt>RATING</dt>
+              <dd>
+                <span class="stars" [attr.aria-label]="(p.rating.average ?? 0) + ' out of 5'">
+                  @for (on of stars(p.rating.average); track $index) {
+                    <span class="star" [class.on]="on"></span>
+                  }
+                </span>
+                <span class="muted">
+                  {{ p.rating.average ?? 'NO RATINGS' }}
+                  @if (p.rating.count > 0) { ({{ p.rating.count }}) }
+                </span>
+              </dd>
+              <dt>INSTALLS</dt>
+              <dd>{{ p.installs }}</dd>
+              <dt>STATUS</dt>
+              <dd>
+                @if (!p.installed) {
+                  NOT INSTALLED
+                } @else if (selectedSlot() !== null) {
+                  ON THE DASHBOARD · SLOT {{ selectedSlot()! + 1 }}
+                } @else {
+                  INSTALLED · NOT IN A SLOT
+                }
+              </dd>
+            </dl>
+
+            <div class="actions">
+              @if (!auth.isLoggedIn()) {
+                <button type="button" class="px-btn primary" (click)="auth.login()">
+                  <span>LOGIN TO INSTALL</span><span class="jp">ログイン</span>
+                </button>
+              } @else if (p.installed) {
+                <a class="px-btn primary" routerLink="/dashboard">
+                  <span>OPEN</span>
+                </a>
+                <button type="button" class="px-btn" [disabled]="plugins.busy() === p.id" (click)="uninstall(p)">
+                  <span>{{ plugins.busy() === p.id ? 'REMOVING...' : 'UNINSTALL' }}</span>
+                </button>
+              } @else {
+                <button type="button" class="px-btn primary" [disabled]="plugins.busy() === p.id" (click)="install(p)">
+                  <span>{{ plugins.busy() === p.id ? 'INSTALLING...' : 'INSTALL' }}</span><span class="jp">インストール</span>
+                </button>
+              }
+            </div>
+
+            @if (actionError()) {
+              <p class="status error">! SOMETHING WENT WRONG, TRY AGAIN</p>
+            } @else if (p.installed && selectedSlot() === null) {
+              <p class="hint">Open the dashboard and click an empty slot to place it.</p>
+            } @else if (p.installed) {
+              <p class="hint">Uninstalling keeps your data: it comes back if you install it again.</p>
+            }
+          </div>
+        </div>
+      </section>
+    }
+  </div>
+</div>

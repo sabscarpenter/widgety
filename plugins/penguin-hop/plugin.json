@@ -1,0 +1,9 @@
+{
+  "id": "penguin-hop",
+  "name": "Penguin Hop",
+  "version": "1.0.0",
+  "description": "A risky casino game: bet, then help the penguin hop across 8 ice floes. Every safe hop raises the multiplier, but a floe can break at any time: cash out before it does! Three levels, from x2.2 to x114.",
+  "contractVersion": 1,
+  "entry": "index.js",
+  "icon": "icon.svg"
+}

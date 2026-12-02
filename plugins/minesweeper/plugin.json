@@ -1,0 +1,9 @@
+{
+  "id": "minesweeper",
+  "name": "Minesweeper",
+  "version": "1.0.0",
+  "description": "The classic mine-sweeping puzzle in pixels: three levels, a safe first click, flags, quick-open on numbers and your best time for every level.",
+  "contractVersion": 1,
+  "entry": "index.js",
+  "icon": "icon.svg"
+}

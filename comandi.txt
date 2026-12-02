@@ -19,6 +19,7 @@ INDIRIZZI
 Web app:     http://localhost:4200
 API:         http://localhost:3000
 Keycloak:    http://localhost:8080/admin
+Plugin:      http://localhost:4300/plugins   (elenco dei plugin compilati)
 Database:    localhost:5433   (5433 perché la 5432 è del PostgreSQL di Windows)
 
 Utenti e password:    vedi utenti.txt
@@ -30,6 +31,7 @@ Tutti:       docker compose logs -f
 API:         docker compose logs -f api
 Web app:     docker compose logs -f web
 Keycloak:    docker compose logs -f keycloak
+Plugin:      docker compose logs -f plugins
 Database:    docker compose logs -f postgres
 
 
@@ -58,6 +60,24 @@ Aggiungere all'API:        docker compose run --rm deps npm install <pacchetto> 
 Aggiungere alla web app:   docker compose run --rm deps npm install <pacchetto> -w apps/web
 Reinstallare tutto:        docker compose run --rm deps
 Dopo:                      docker compose restart api web
+(dopo "deps" va SEMPRE riavviato web: il dev server tiene in cache le vecchie librerie)
+
+
+PLUGIN
+------
+Codice:                    plugins/<nome>/   (plugin.json, icon.svg, src/plugin.ts)
+Contratto (SDK):           packages/plugin-sdk/
+Compilazione:              automatica, la fa il servizio "plugins" quando salvi un file
+Test di tutti i plugin:    docker compose run --rm --no-deps deps npm run test:plugins
+Registrare nel catalogo:   docker compose exec api npm run db:seed -w apps/api
+Rifare l'icona:            docker compose run --rm --no-deps deps npm run icon -w @widgety/plugin-<nome>
+                           (il nome dell'icona pixelarticons è nello script "icon" di plugins/<nome>/package.json;
+                            elenco icone: https://pixelarticons.com)
+Voci del timer (VOICEVOX): 1) docker compose --profile tools up -d voicevox
+                           2) node plugins/timer/scripts/make-voices.mjs
+                           3) docker compose --profile tools stop voicevox
+                           (frasi in plugins/timer/src/voices/phrases.ts; l'immagine pesa ~2 GB:
+                            per liberare spazio  docker rmi voicevox/voicevox_engine:cpu-latest)
 
 
 GIT

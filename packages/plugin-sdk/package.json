@@ -1,0 +1,27 @@
+{
+  "name": "@widgety/plugin-sdk",
+  "version": "1.0.0",
+  "description": "Widgety plugin contract: protocol between the core and the plugins, runtime, test helpers",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./protocol": "./src/protocol.ts",
+    "./testing": "./src/testing/index.ts",
+    "./tsconfig.base.json": "./tsconfig.base.json"
+  },
+  "bin": {
+    "widgety-icon": "./scripts/make-icon.mjs"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.0",
+    "pixelarticons": "2.4.2",
+    "typescript": "~6.0.2",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.2"
+  }
+}

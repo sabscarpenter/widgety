@@ -1,0 +1,214 @@
+.cards-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 10px;
+}
+
+.view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.title .w-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+}
+
+.row .w-input {
+  flex: 1;
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+  border-top: 2px dashed var(--c-red-dim);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 0;
+  text-align: center;
+}
+
+/* ---------- decks ---------- */
+
+.deck {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(138, 15, 34, 0.45);
+}
+
+.deck-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.deck-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.deck .w-btn {
+  font-size: 7px;
+}
+
+/* ---------- edit ---------- */
+
+.new-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.new-card .w-btn {
+  grid-column: 1 / -1;
+}
+
+.card-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(138, 15, 34, 0.45);
+}
+
+.card-row .side {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card-row .arrow {
+  color: var(--c-red);
+}
+
+.card-row .del {
+  min-width: 22px;
+  min-height: 22px;
+  padding: 3px;
+  font-size: 7px;
+}
+
+/* ---------- study ---------- */
+
+.progress {
+  height: 6px;
+  background: var(--c-red-deep);
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--c-red);
+  box-shadow: 0 0 6px rgba(255, 31, 61, 0.6);
+}
+
+.flashcard {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 90px;
+  padding: 18px 12px;
+  font: inherit;
+  font-size: 24px;
+  color: var(--c-text);
+  text-align: center;
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 31, 61, 0.05) 0 2px, transparent 2px 4px),
+    rgba(5, 1, 3, 0.75);
+  border: 3px solid var(--c-red-dim);
+  box-shadow: 5px 5px 0 var(--c-red-deep);
+  cursor: pointer;
+  animation: flip-in 0.18s steps(4) both;
+}
+
+.flashcard:hover,
+.flashcard:focus-visible {
+  outline: none;
+  border-color: var(--c-red);
+}
+
+.flashcard.flipped {
+  border-color: var(--c-red);
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 31, 61, 0.09) 0 2px, transparent 2px 4px),
+    rgba(61, 6, 16, 0.75);
+}
+
+.side-label {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+}
+
+.card-text {
+  overflow-wrap: anywhere;
+}
+
+/* card "turns" in pixel steps */
+@keyframes flip-in {
+  from { transform: scaleX(0.1); }
+  to { transform: scaleX(1); }
+}
+
+.answers .w-btn {
+  flex: 1;
+  min-height: 30px;
+}
+
+.result {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.score {
+  font-family: var(--font-pixel);
+  font-size: 30px;
+  color: var(--c-text);
+  text-shadow: 3px 3px 0 var(--c-red), 6px 6px 0 var(--c-red-deep);
+}

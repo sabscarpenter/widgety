@@ -1,5 +1,5 @@
 <app-retro-background />
 <app-sidebar />
-<main class="content">
+<main class="content" [class.page-closing]="transition.closing()">
   <router-outlet />
 </main>

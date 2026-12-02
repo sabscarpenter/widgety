@@ -1,0 +1,200 @@
+/* Widgety shared plugin theme: same colors and fonts as the core, so plugins fit the dashboard.
+   Added automatically by startPlugin(). The iframe background stays transparent: the
+   dashboard slot behind it shows through. */
+
+:root {
+  --c-black: #050103;
+  --c-red: #ff1f3d;
+  --c-red-hot: #ff4d64;
+  --c-red-dim: #8a0f22;
+  --c-red-deep: #3d0610;
+  --c-text: #ffd9de;
+  --c-muted: #c27a85;
+  --c-jp: #b3263d;
+
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-mono: 'VT323', monospace;
+  --font-jp: 'DotGothic16', sans-serif;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--c-text);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 1.15;
+  -webkit-font-smoothing: none;
+}
+
+#widgety-root {
+  height: 100%;
+}
+
+::selection {
+  background: var(--c-red);
+  color: var(--c-black);
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--c-red-dim); }
+* { scrollbar-color: var(--c-red-dim) transparent; scrollbar-width: thin; }
+
+/* ---------- text ---------- */
+
+.w-label {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1.4;
+  color: var(--c-red);
+}
+
+.w-jp {
+  font-family: var(--font-jp);
+  font-size: 10px;
+  color: var(--c-jp);
+}
+
+.w-muted {
+  color: var(--c-muted);
+}
+
+.w-status {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+
+/* ---------- buttons ---------- */
+
+.w-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 6px 9px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1;
+  color: var(--c-text);
+  background: rgba(5, 1, 3, 0.55);
+  border: 2px solid var(--c-red-dim);
+  cursor: pointer;
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
+}
+
+.w-btn:hover:not(:disabled),
+.w-btn:focus-visible {
+  outline: none;
+  background: rgba(255, 31, 61, 0.12);
+  border-color: var(--c-red);
+}
+
+.w-btn.primary {
+  color: var(--c-black);
+  background: var(--c-red);
+  border-color: var(--c-red-hot);
+  box-shadow: 3px 3px 0 var(--c-red-deep);
+}
+
+.w-btn.primary:hover:not(:disabled),
+.w-btn.primary:focus-visible {
+  background: var(--c-red-hot);
+}
+
+.w-btn.primary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--c-red-deep);
+}
+
+.w-btn.active {
+  color: var(--c-black);
+  background: var(--c-red);
+  border-color: var(--c-red-hot);
+}
+
+/* hover on the selected button: the background becomes dark, so the text turns white */
+.w-btn.active:hover:not(:disabled),
+.w-btn.active:focus-visible {
+  color: #fff;
+}
+
+.w-btn.icon {
+  min-width: 26px;
+  padding: 6px;
+}
+
+.w-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- inputs ---------- */
+
+.w-input {
+  min-width: 0;
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 19px;
+  color: var(--c-text);
+  background: rgba(5, 1, 3, 0.7);
+  border: 2px solid var(--c-red-dim);
+  border-radius: 0;
+  outline: none;
+}
+
+.w-input::placeholder {
+  color: #7a3a45;
+}
+
+.w-input:focus {
+  border-color: var(--c-red);
+  box-shadow: 0 0 8px rgba(255, 31, 61, 0.35);
+}
+
+textarea.w-input {
+  resize: none;
+}
+
+/* ---------- checkbox ---------- */
+
+.w-check {
+  appearance: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  background: rgba(5, 1, 3, 0.7);
+  border: 2px solid var(--c-red-dim);
+  cursor: pointer;
+}
+
+.w-check:checked {
+  background: var(--c-red);
+  border-color: var(--c-red-hot);
+  box-shadow: inset 0 0 0 2px var(--c-black);
+}
+
+.w-check:focus-visible {
+  outline: none;
+  border-color: var(--c-red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

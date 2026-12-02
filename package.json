@@ -8,6 +8,10 @@
     "packages/*",
     "plugins/*"
   ],
+  "scripts": {
+    "test:plugins": "npm run test -w packages/plugin-sdk -w plugins",
+    "typecheck:plugins": "npm run typecheck -w packages/plugin-sdk -w plugins"
+  },
   "engines": {
     "node": ">=24"
   }

@@ -61,7 +61,8 @@ flowchart LR
 
 ### Key design decisions
 
-- **Plugins run in sandboxed iframes** (`sandbox="allow-scripts"`, no same-origin). A plugin cannot
+- **Plugins run in sandboxed iframes** (`sandbox="allow-scripts allow-forms"`, no same-origin) with a
+  Content-Security-Policy that blocks every network request (`connect-src 'none'`). A plugin cannot
   read the user's session or call the API directly: it asks the core via `postMessage`, and the
   core stores its data scoped to *(user, plugin)*. This gives real **fault isolation** (a crash stays
   inside its iframe) and **data isolation** between plugins.
@@ -126,6 +127,7 @@ changes reload the API and the web app automatically.
 | Web app                | http://localhost:4200                    |
 | API                    | http://localhost:3000                    |
 | Keycloak admin console | http://localhost:8080/admin              |
+| Plugin server          | http://localhost:4300/plugins            |
 | PostgreSQL             | `localhost:5433`, database `widgety` |
 
 ### Common commands

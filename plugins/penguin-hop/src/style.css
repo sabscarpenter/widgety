@@ -1,0 +1,437 @@
+.ph {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 8px 10px;
+  overflow-y: auto;
+}
+
+.ph > * {
+  flex-shrink: 0;
+}
+
+.ph > .w-status:empty {
+  display: none;
+}
+
+/* ---------- top bar ---------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--c-text);
+  text-shadow: 2px 2px 0 var(--c-red-deep);
+}
+
+.coin {
+  width: 12px;
+  height: 12px;
+  background: var(--c-red);
+  box-shadow: inset 0 0 0 2px #ffd9de, inset 0 0 0 3px var(--c-red), 0 0 6px rgba(255, 31, 61, 0.6);
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+
+.best {
+  margin-left: auto;
+  color: var(--c-muted);
+}
+
+.top .w-btn.icon {
+  min-width: 20px;
+  min-height: 20px;
+  padding: 3px;
+}
+
+/* ---------- scene: shore, floes, water, penguin ---------- */
+
+.scene {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-end; /* the floes sit on the water, at the bottom of the scene */
+  min-height: 64px;
+  padding: 4px 0 calc(var(--water-h, 14px) * 0.45);
+}
+
+.ph > .scene {
+  flex-shrink: 1;
+}
+
+.track {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  align-items: end;
+  height: var(--track-h, 52px);
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 18px; /* room for the penguin above the ice */
+  height: 100%;
+}
+
+.mult {
+  font-family: var(--font-pixel);
+  font-size: 5px;
+  line-height: 1;
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+
+.col.passed .mult {
+  color: var(--c-red-dim);
+}
+
+.col.here .mult,
+.col.next .mult {
+  color: var(--c-text);
+}
+
+.col.next .mult {
+  animation: blink 0.8s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% { color: var(--c-red); }
+}
+
+/* an ice floe: light pixel block with a darker side */
+.ice {
+  width: 78%;
+  height: var(--ice-h, 9px);
+  margin-top: auto;
+  background: #ffe8ec;
+  box-shadow: inset 0 -3px 0 #c9a3ab, inset 0 2px 0 #ffffff, 1px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.col.next .ice {
+  box-shadow: inset 0 -3px 0 #c9a3ab, 0 0 6px rgba(255, 77, 100, 0.8);
+}
+
+/* the floe breaks: crack, then it sinks */
+.col.broken .ice {
+  background: linear-gradient(105deg, #ffe8ec 0 45%, transparent 45% 55%, #ffe8ec 55%);
+  animation: ice-sink 0.5s steps(5) 0.3s both;
+}
+
+@keyframes ice-sink {
+  to { transform: translateY(8px); opacity: 0; }
+}
+
+/* starting shore: a snow bank */
+.bank {
+  width: 100%;
+  height: 14px;
+  margin-top: auto;
+  background: #ffe8ec;
+  box-shadow: inset -3px -3px 0 #c9a3ab;
+  clip-path: polygon(0 0, 80% 0, 100% 40%, 100% 100%, 0 100%);
+}
+
+.water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--water-h, 14px);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, rgba(255, 143, 160, 0.75) 6px 9px, transparent 9px 14px) 0 2px / 28px 2px no-repeat repeat-x,
+    linear-gradient(#6e0a1c, #2a050e 70%);
+  background-repeat: repeat-x, no-repeat;
+  animation: waves 1.6s steps(7) infinite;
+}
+
+@keyframes waves {
+  to { background-position: 28px 2px, 0 0; }
+}
+
+/* the penguin sits on its floe; it hops from --from to --to */
+.penguin {
+  --col: calc(100% / var(--cols));
+  --pw: var(--penguin, 16px);
+  position: absolute;
+  bottom: var(--ice-h, 8px);
+  left: calc((var(--to) + 0.5) * var(--col) - var(--pw) / 2);
+  z-index: 2;
+  width: var(--pw);
+  height: calc(var(--pw) * 13 / 12);
+  filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.6));
+}
+
+.penguin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.penguin.hop {
+  animation: hop 0.32s steps(6) both;
+}
+
+@keyframes hop {
+  from { left: calc((var(--from) + 0.5) * var(--col) - var(--pw) / 2); transform: translateY(0); }
+  50% { transform: translateY(calc(var(--pw) * -0.9)); }
+  to { left: calc((var(--to) + 0.5) * var(--col) - var(--pw) / 2); transform: translateY(0); }
+}
+
+/* the floe breaks: after the hop the penguin sinks */
+.penguin.sink {
+  animation: hop 0.32s steps(6) both, sink 0.6s steps(6) 0.32s both;
+}
+
+@keyframes sink {
+  to { transform: translateY(16px); opacity: 0; }
+}
+
+.penguin.cheer {
+  animation: cheer 0.25s steps(3) 3;
+}
+
+@keyframes cheer {
+  50% { transform: translateY(-8px); }
+}
+
+/* splash: four drops jumping out of the water */
+.splash {
+  position: absolute;
+  bottom: 4px;
+  left: calc((var(--to) + 0.5) * 100% / var(--cols) - 10px);
+  z-index: 3;
+  width: 20px;
+  height: 16px;
+}
+
+.splash i {
+  position: absolute;
+  bottom: 0;
+  width: 3px;
+  height: 3px;
+  background: #ffd9de;
+  opacity: 0;
+  animation: drop 0.5s steps(5) 0.5s both;
+}
+
+.splash i:nth-child(1) { left: 2px; --x: -6px; }
+.splash i:nth-child(2) { left: 7px; --x: -2px; }
+.splash i:nth-child(3) { left: 11px; --x: 2px; }
+.splash i:nth-child(4) { left: 16px; --x: 6px; }
+
+@keyframes drop {
+  0% { transform: translate(0, 0); opacity: 1; }
+  50% { transform: translate(var(--x), -12px); opacity: 1; }
+  100% { transform: translate(calc(var(--x) * 1.5), 0); opacity: 0; }
+}
+
+/* ---------- info: chips on the table + message ---------- */
+
+.info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 28px;
+  margin-top: 6px;
+}
+
+.pile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 28px;
+  border: 2px dashed var(--c-red-dim);
+  border-radius: 50%;
+}
+
+.message {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1.4;
+  color: var(--c-text);
+}
+
+.message.win {
+  text-shadow: 2px 2px 0 var(--c-red), 0 0 10px rgba(255, 31, 61, 0.7);
+  animation: pop 0.3s steps(3) both;
+}
+
+.message.lose {
+  color: var(--c-red);
+  animation: pop 0.3s steps(3) 0.5s both;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* ---------- controls ---------- */
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: auto;
+}
+
+.controls .w-btn {
+  min-height: 24px;
+  padding: 5px 6px;
+  font-size: 7px;
+}
+
+.controls.play {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.controls.play .w-btn {
+  min-height: 32px;
+}
+
+.bet-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.bet-row .w-btn.icon {
+  min-width: 22px;
+}
+
+.bet-now {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+}
+
+.amount {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--c-text);
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.deal-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+}
+
+/* ---------- rules ---------- */
+
+.rules {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  overflow-y: auto;
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 31, 61, 0.05) 0 2px, transparent 2px 4px),
+    rgba(10, 2, 5, 0.97);
+  animation: rules-in 0.2s steps(4) both;
+}
+
+@keyframes rules-in {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.rules ul {
+  margin: 0 0 4px;
+  padding-left: 14px;
+  font-size: 15px;
+  line-height: 1.15;
+  color: var(--c-text);
+}
+
+.rules .w-btn {
+  margin-top: auto;
+}
+
+/* ---------- big slots: a bigger scene ---------- */
+
+@media (min-height: 331px) {
+  .scene {
+    --track-h: 78px;
+    --penguin: 26px;
+    --ice-h: 12px;
+    --water-h: 22px;
+  }
+
+  .mult {
+    font-size: 6px;
+  }
+
+  .bank {
+    height: 20px;
+  }
+}
+
+/* ---------- short and narrow slots ---------- */
+
+@media (max-height: 330px) {
+  .ph {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .controls .w-btn {
+    min-height: 20px;
+    padding: 3px 5px;
+  }
+
+  .controls.play .w-btn {
+    min-height: 26px;
+  }
+
+  .info {
+    margin-top: 4px;
+  }
+}
+
+@media (max-width: 280px) {
+  .ph {
+    padding: 6px;
+  }
+
+  .chips {
+    font-size: 9px;
+  }
+
+  .mult {
+    font-size: 4px;
+  }
+
+  .controls .w-btn {
+    font-size: 6px;
+  }
+}

@@ -15,6 +15,54 @@
   @include pixel-corners(9px);
 }
 
+// Glow around a pixel window. On the outer element: on the inner one the pixel
+// corners (clip-path) would cut it off.
+@mixin pixel-glow {
+  filter: drop-shadow(0 0 14px rgba(255, 31, 61, 0.35)) drop-shadow(8px 8px 0 rgba(255, 31, 61, 0.14));
+}
+
+// Small "program window" with a red title bar, like ASUKA.EXE in the background.
+@mixin exe-window {
+  border: 3px solid var(--c-red);
+  background: var(--c-black);
+  box-shadow: 0 0 14px rgba(255, 31, 61, 0.45), 6px 6px 0 var(--c-red-deep);
+}
+
+@mixin exe-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 5px;
+  background: var(--c-red);
+  color: var(--c-black);
+}
+
+@mixin exe-title {
+  overflow: hidden;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+// Small section title with a red square, like "SELECT AVATAR" in the profile.
+@mixin section-title {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--c-text);
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 8px;
+    background: var(--c-red);
+  }
+}
+
 @mixin pixel-body {
   background:
     repeating-linear-gradient(to bottom, rgba(255, 31, 61, 0.04) 0 2px, transparent 2px 4px),

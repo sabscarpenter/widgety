@@ -12,6 +12,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     </header>
   `,
   styles: `
+    :host { display: block; }
+
     header { display: flex; flex-direction: column; gap: 14px; }
 
     .jp {

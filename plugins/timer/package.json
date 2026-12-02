@@ -1,0 +1,22 @@
+{
+  "name": "@widgety/plugin-timer",
+  "version": "1.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "icon": "widgety-icon alarm-clock icon.svg",
+    "voices": "node scripts/make-voices.mjs"
+  },
+  "dependencies": {
+    "@widgety/plugin-sdk": "*"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.2"
+  }
+}

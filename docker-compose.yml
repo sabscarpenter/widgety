@@ -6,6 +6,7 @@
 #   keycloak-theme : compila il tema Widgety delle pagine di login (Keycloakify) e si chiude;
 #                    Keycloak aspetta che finisca e lo carica
 #   api      : NestJS in watch mode      -> http://localhost:3000
+#   plugins  : compila e serve i plugin  -> http://localhost:4300/plugins
 #   web      : Angular dev server        -> http://localhost:4200
 #
 # Il codice è montato dal PC nei container: modifichi i file in VS Code e
@@ -129,6 +130,32 @@ services:
         condition: service_completed_successfully
       postgres:
         condition: service_healthy
+
+  plugins:
+    <<: *node-dev
+    container_name: widgety-plugins
+    restart: unless-stopped
+    # Compila i plugin di plugins/ (e li ricompila quando cambiano) e li serve al browser:
+    # il core non contiene il codice dei plugin, lo carica da qui a runtime
+    command: node infra/plugin-server/server.mjs
+    environment:
+      PORT: 4300
+    ports:
+      - "${PLUGINS_PORT:-4300}:4300"
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+
+  # Motore di sintesi vocale VOICEVOX: serve SOLO per rigenerare le voci del timer
+  # (plugins/timer/scripts/make-voices.mjs). Non parte con "docker compose up":
+  #   docker compose --profile tools up -d voicevox
+  voicevox:
+    image: voicevox/voicevox_engine:cpu-latest
+    container_name: widgety-voicevox
+    profiles: ["tools"]
+    ports:
+      - "127.0.0.1:50021:50021"
+
 
   web:
     <<: *node-dev

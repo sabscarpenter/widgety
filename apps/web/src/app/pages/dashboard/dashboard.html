@@ -1,0 +1,108 @@
+<app-page-header title="DASHBOARD" jp="ダッシュボード" />
+
+<section class="slots" aria-label="Dashboard slots">
+  @for (plugin of plugins.slots(); track $index; let i = $index) {
+    <article class="slot-glow px-window-open" [class.booting]="booting().has(i)" [style.animation-delay.ms]="120 + i * 90">
+      <div class="slot" [class.filled]="plugin">
+        <header class="bar">
+          <span class="bar-title">{{ plugin ? exeName(plugin.id) : slotLabel(i) }}</span>
+          @if (plugin) {
+            <button type="button" class="bar-btn" [disabled]="saving()" (click)="choose(i, null)" [attr.aria-label]="'Empty slot ' + (i + 1)" title="Remove from slot">×</button>
+          } @else {
+            <span class="bar-buttons" aria-hidden="true"><i></i><i></i><i></i></span>
+          }
+        </header>
+
+        <div class="screen">
+          <!-- one item only: a different plugin in the slot means a brand new iframe -->
+          @for (p of plugin ? [plugin] : []; track p.id) {
+            <app-plugin-frame [plugin]="p" animate.enter="px-screen-on" animate.leave="px-screen-off" />
+          }
+
+          <!-- "plugin inserted" animation: icon drops in, sparkles, loading bar, then the
+               overlay switches off like a CRT and shows the plugin, already started underneath -->
+          @if (plugin && booting().has(i)) {
+            <div class="boot" animate.leave="px-screen-off" aria-hidden="true">
+              <div class="boot-icon-box">
+                @if (plugin.icon) {
+                  <img class="boot-icon" [src]="iconUrl(plugin.icon)" alt="" width="72" height="72" />
+                }
+                @for (s of sparks; track $index) {
+                  <span class="spark" [style.--dx]="s[0] + 'px'" [style.--dy]="s[1] + 'px'"></span>
+                }
+              </div>
+              <span class="boot-text">INSERTING {{ exeName(plugin.id) }}</span>
+              <span class="boot-bar"><i></i></span>
+              <span class="jp">そうにゅうちゅう</span>
+            </div>
+          }
+
+          @if (!auth.isLoggedIn()) {
+            <div class="empty locked">
+              <span class="empty-title">LOCKED</span>
+              <span class="jp">ログインしてね</span>
+              <button type="button" class="px-btn primary login" (click)="auth.login()">
+                <span>LOGIN</span><span class="jp">ログイン</span>
+              </button>
+            </div>
+          } @else if (!plugin) {
+            <button type="button" class="empty insert" (click)="openPicker(i)">
+              <span class="plus" aria-hidden="true"></span>
+              <span class="empty-title">INSERT PLUGIN</span>
+              <span class="jp">プラグインをいれる</span>
+            </button>
+          }
+
+          @if (pickerSlot() === i) {
+            <div class="picker" animate.leave="px-panel-close" role="dialog" [attr.aria-label]="'Choose a plugin for slot ' + (i + 1)">
+              <div class="picker-head">
+                <span class="picker-title">SELECT PLUGIN</span>
+                <span class="jp">プラグインをえらぶ</span>
+              </div>
+
+              @if (plugins.installed(); as installed) {
+                @if (installed.length === 0) {
+                  <p class="status">NO PLUGINS INSTALLED YET</p>
+                  <a class="px-btn primary" routerLink="/store"><span>OPEN STORE</span><span class="jp">ストア</span></a>
+                } @else {
+                  <ul class="options">
+                    @for (p of installed; track p.id) {
+                      <li>
+                        <button
+                          type="button"
+                          class="option"
+                          [disabled]="saving()"
+                          (click)="choose(i, p.id)"
+                        >
+                          @if (p.icon) {
+                            <img [src]="iconUrl(p.icon)" alt="" width="32" height="32" />
+                          }
+                          <span class="option-name">{{ p.name }}</span>
+                          @if (p.slot !== null && p.slot !== i) {
+                            <span class="option-tag">SLOT {{ p.slot + 1 }}</span>
+                          }
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              } @else if (plugins.installedError()) {
+                <p class="status">! COULD NOT LOAD YOUR PLUGINS</p>
+              } @else {
+                <p class="status">LOADING...</p>
+              }
+
+              @if (saveError()) {
+                <p class="status error">! COULD NOT SAVE THE SLOT</p>
+              }
+
+              <div class="picker-actions">
+                <button type="button" class="px-btn" (click)="closePicker()"><span>CANCEL</span></button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </article>
+  }
+</section>

@@ -1,13 +1,39 @@
 -- Dati iniziali: catalogo dei plugin e proposte della Roadmap.
--- Si può rieseguire senza creare duplicati.
+-- Si può rieseguire senza creare duplicati: i plugin già presenti vengono aggiornati.
 -- Gli utenti NON sono qui: vengono creati al primo accesso a partire da Keycloak.
+--
+-- I valori dei plugin sono quelli del loro plugin.json (plugins/<id>/plugin.json).
+-- entry_url e icon sono relativi al plugin server (APP_CONFIG.pluginBaseUrl nella web app).
 
 INSERT INTO plugins (id, name, description, version, icon, entry_url) VALUES
-    ('timer',      'Timer',      'A simple countdown timer with Pomodoro presets.', '1.0.0', '/plugins/timer/icon.svg',      '/plugins/timer/index.js'),
-    ('flashcards', 'Flashcards', 'Create decks of flashcards and study them.',       '1.0.0', '/plugins/flashcards/icon.svg', '/plugins/flashcards/index.js'),
-    ('todo',       'To-do List', 'Keep track of the things you need to do.',         '1.0.0', '/plugins/todo/icon.svg',       '/plugins/todo/index.js'),
-    ('text-tools', 'Text Tools', 'Count words, change case and clean up text.',      '1.0.0', '/plugins/text-tools/icon.svg', '/plugins/text-tools/index.js')
-ON CONFLICT (id) DO NOTHING;
+    ('timer', 'Timer',
+     'A countdown timer with three presets (5, 15 and 30 minutes) or any length you like. It keeps running even if you close the dashboard, and when time is up a Japanese voice tells you (pick a phrase, a random one, or just a beep). Voice: VOICEVOX:四国めたん.',
+     '1.3.0', '/plugins/timer/icon.svg', '/plugins/timer/index.js'),
+    ('flashcards', 'Flashcards',
+     'Create decks of flashcards and study them: flip each card, mark the ones you know and repeat the others until you get them all.',
+     '1.0.1', '/plugins/flashcards/icon.svg', '/plugins/flashcards/index.js'),
+    ('todo', 'To-do List',
+     'Keep track of the things you need to do: add tasks, tick them off, filter them and clear the finished ones.',
+     '1.0.1', '/plugins/todo/icon.svg', '/plugins/todo/index.js'),
+    ('blackjack', 'Blackjack',
+     'Pixel blackjack with real casino rules: 6 decks, blackjack pays 3:2, double, split, insurance and surrender, plus the Perfect Pairs and 21+3 side bets. Start with 100 chips, bet from 10 to 10,000 and beat your best score.',
+     '1.0.0', '/plugins/blackjack/icon.svg', '/plugins/blackjack/index.js'),
+    ('baccarat', 'Baccarat',
+     'Pixel Punto Banco with the real drawing rules: bet on Player, Banker or Tie, plus the Player Pair and Banker Pair side bets (no commission: a Banker win with 6 pays 1:2). Start with 100 chips, bet from 10 to 10,000 or go all in, and beat your best score.',
+     '1.0.0', '/plugins/baccarat/icon.svg', '/plugins/baccarat/index.js'),
+    ('minesweeper', 'Minesweeper',
+     'The classic mine-sweeping puzzle in pixels: three levels, a safe first click, flags, quick-open on numbers and your best time for every level.',
+     '1.0.0', '/plugins/minesweeper/icon.svg', '/plugins/minesweeper/index.js'),
+    ('penguin-hop', 'Penguin Hop',
+     'A risky casino game: bet, then help the penguin hop across 8 ice floes. Every safe hop raises the multiplier, but a floe can break at any time: cash out before it does! Three levels, from x2.2 to x114.',
+     '1.0.0', '/plugins/penguin-hop/icon.svg', '/plugins/penguin-hop/index.js')
+ON CONFLICT (id) DO UPDATE SET
+    name        = EXCLUDED.name,
+    description = EXCLUDED.description,
+    version     = EXCLUDED.version,
+    icon        = EXCLUDED.icon,
+    entry_url   = EXCLUDED.entry_url,
+    updated_at  = now();
 
 -- Le proposte non hanno uno slug: le inseriamo solo se la tabella è vuota
 INSERT INTO proposals (title, description)

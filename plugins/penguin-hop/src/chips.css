@@ -1,0 +1,75 @@
+/* Casino chips seen from above, in two low columns side by side (see chips.ts). */
+
+.stack {
+  --size: 18px; /* chip diameter */
+  --lift: 3px; /* a chip on another one is a bit higher */
+  --shift: 0.65; /* the right column overlaps the left one a little */
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: calc(var(--size) * (1 + (var(--cols) - 1) * var(--shift)));
+  height: calc(var(--size) + (var(--levels) - 1) * var(--lift));
+}
+
+.stack.small {
+  --size: 12px;
+  --lift: 2px;
+}
+
+.chip {
+  --chip: #ff1f3d;
+  --edge: #1a070c;
+  position: absolute;
+  left: calc(var(--col, 0) * var(--size) * var(--shift));
+  bottom: calc(var(--lvl, 0) * var(--lift) + var(--col, 0) * 1px);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  /* edge with 8 spots, like a real chip */
+  background: repeating-conic-gradient(var(--chip) 0 30deg, var(--edge) 30deg 45deg);
+  box-shadow: 0 0 0 1px var(--c-black, #050103), 1px 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* inner disc with a dashed ring */
+.chip::after {
+  content: '';
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background: var(--chip);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+
+.chip.c10 { --chip: #ff1f3d; --edge: #1a070c; }
+.chip.c50 { --chip: #ffd9de; --edge: #ff1f3d; }
+.chip.c100 { --chip: #1a070c; --edge: #ff4d64; }
+.chip.c1000 { --chip: #8a0f22; --edge: #ffd9de; }
+
+/* a chip is put on the pile: seen from above it comes towards you, then lands on its place */
+.chip.drop {
+  animation: chip-place 0.28s steps(4) both;
+  animation-delay: calc(var(--reveal, 0s) + var(--i, 0) * 0.08s);
+}
+
+@keyframes chip-place {
+  0% { transform: scale(1.9); opacity: 0; }
+  60% { transform: scale(0.92); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* lost bet: the dealer takes the chips away (up, towards the dealer) */
+.stack.taken {
+  animation: chips-taken 0.45s steps(6) both;
+  animation-delay: var(--reveal, 0s);
+}
+
+@keyframes chips-taken {
+  to { transform: translateY(-46px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip.drop,
+  .stack.taken {
+    animation: none;
+  }
+}

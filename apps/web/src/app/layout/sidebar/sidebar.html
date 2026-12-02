@@ -99,6 +99,7 @@
   @if (loginOpen()) {
     <app-login-panel
       #loginPanel
+      animate.leave="px-window-close"
       id="login-panel"
       class="login-panel"
       [style.top.px]="panelTop()"

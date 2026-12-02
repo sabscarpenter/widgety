@@ -1,0 +1,9 @@
+{
+  "id": "flashcards",
+  "name": "Flashcards",
+  "version": "1.0.1",
+  "description": "Create decks of flashcards and study them: flip each card, mark the ones you know and repeat the others until you get them all.",
+  "contractVersion": 1,
+  "entry": "index.js",
+  "icon": "icon.svg"
+}

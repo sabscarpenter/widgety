@@ -2,14 +2,12 @@
   --horizon: 62%;
   --scene-center: calc(50% + 140px); // center of the area right of the sidebar
 
-  // seated girl (sfondo.png is 323×210)
-  --girl-w: min(60vw, 108vh, 1080px);
+  // seated girl (sfondo.png is 323×210). --girl-w, --girl-right and --win-w are defined in
+  // styles.scss (:root), because the pages use them to stay in the free area.
   --girl-h: calc(var(--girl-w) * 210 / 323);
-  --girl-right: 1vw;
   --girl-bottom: 3vh;
 
   // CRT window floats above her legs: centred at 32% of her width, just over her knees
-  --win-w: clamp(170px, 15vw, 260px);
   --win-right: calc(var(--girl-right) + var(--girl-w) * 0.68 - var(--win-w) / 2);
   --win-bottom: calc(var(--girl-bottom) + var(--girl-h) * 0.47);
 
