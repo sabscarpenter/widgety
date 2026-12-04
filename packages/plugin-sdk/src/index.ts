@@ -9,7 +9,7 @@
  *
  * Plugins never use postMessage directly: the runtime does it for them.
  */
-export { definePlugin, type PluginContext, type PluginStorage, type WidgetyPlugin } from './plugin';
+export { definePlugin, type PluginContext, type PluginNet, type PluginStorage, type WidgetyPlugin } from './plugin';
 export { startPlugin, type RuntimeEnvironment } from './runtime';
 export { validateManifest, type PluginManifest } from './manifest';
 export { h, uid } from './dom';
@@ -18,4 +18,6 @@ export {
   MAX_VALUE_BYTES,
   isStorageKey,
   type JsonValue,
+  type NetRequest,
+  type NetResponse,
 } from './protocol';

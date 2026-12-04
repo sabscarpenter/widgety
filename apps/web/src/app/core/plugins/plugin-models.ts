@@ -11,9 +11,16 @@ export interface CatalogPlugin {
   version: string;
   icon: string | null;
   entryUrl: string;
-  rating: { average: number | null; count: number };
+  rating: PluginRating;
   installs: number;
   installed: boolean;
+}
+
+/** Average rating, number of ratings and the stars given by the current user (null if none). */
+export interface PluginRating {
+  average: number | null;
+  count: number;
+  mine: number | null;
 }
 
 /** Response of GET /me/plugins: a plugin installed by the user. */

@@ -1,0 +1,14 @@
+{
+  "id": "trains",
+  "name": "Trains",
+  "version": "1.0.0",
+  "description": "Italian train times: choose the departure and arrival stations, a day and a time, and see every train (Frecciarossa, Intercity, Regionale) with its times, duration, changes, availability and lowest price. Data: Trenitalia (lefrecce.it). For information only: tickets are bought on the Trenitalia website.",
+  "contractVersion": 1,
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "permissions": {
+    "hosts": [
+      "www.lefrecce.it"
+    ]
+  }
+}

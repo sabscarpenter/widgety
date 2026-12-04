@@ -8,6 +8,8 @@
 #   api      : NestJS in watch mode      -> http://localhost:3000
 #   plugins  : compila e serve i plugin  -> http://localhost:4300/plugins
 #   web      : Angular dev server        -> http://localhost:4200
+#   mailpit  : casella di posta finta    -> http://localhost:8025
+#              (le email che manda l'API, es. le credenziali dei nuovi account, arrivano qui)
 #
 # Il codice è montato dal PC nei container: modifichi i file in VS Code e
 # api/web si ricompilano da soli. I dati restano nei volumi anche dopo "down".
@@ -68,6 +70,8 @@ services:
       KC_DB_USERNAME: ${POSTGRES_USER}
       KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
       KC_HEALTH_ENABLED: "true"
+      # Indirizzo dell'API visto dal browser: la pagina di login chiede se un account è bloccato
+      WIDGETY_API_URL: http://localhost:${API_PORT:-3000}
     ports:
       - "${KEYCLOAK_PORT:-8080}:8080"
     volumes:
@@ -123,6 +127,22 @@ services:
       # Indirizzo di Keycloak visto DAL container (rete Docker) e dal browser
       KEYCLOAK_INTERNAL_URL: http://keycloak:8080/realms/widgety
       KEYCLOAK_ISSUER: http://localhost:${KEYCLOAK_PORT:-8080}/realms/widgety
+      # Client riservato con cui l'API gestisce gli utenti (pannello admin)
+      KEYCLOAK_API_CLIENT_ID: widgety-api
+      KEYCLOAK_API_CLIENT_SECRET: ${KEYCLOAK_API_CLIENT_SECRET:-widgety-api-dev-secret}
+      # Indirizzo della web app: CORS e link "accedi" nelle email
+      WEB_ORIGIN: http://localhost:${WEB_PORT:-4200}
+      # Email: in sviluppo vanno a Mailpit (http://localhost:8025), non escono dal PC.
+      # Per mandarle davvero, nel .env (es. Gmail con una "password per le app"):
+      #   SMTP_URL=smtps://smtp.gmail.com:465
+      #   SMTP_USER=tuo.indirizzo@gmail.com
+      #   SMTP_PASSWORD=abcd efgh ijkl mnop
+      #   MAIL_FROM=Widgety <tuo.indirizzo@gmail.com>
+      SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-never}
+      MAIL_FROM: ${MAIL_FROM:-Widgety <no-reply@widgety.local>}
     ports:
       - "${API_PORT:-3000}:3000"
     depends_on:
@@ -145,6 +165,15 @@ services:
     depends_on:
       deps:
         condition: service_completed_successfully
+
+  # Casella di posta finta per lo sviluppo: riceve TUTTE le email dell'API (SMTP sulla porta
+  # 1025 della rete Docker) e le mostra in una pagina web: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: widgety-mailpit
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
 
   # Motore di sintesi vocale VOICEVOX: serve SOLO per rigenerare le voci del timer
   # (plugins/timer/scripts/make-voices.mjs). Non parte con "docker compose up":

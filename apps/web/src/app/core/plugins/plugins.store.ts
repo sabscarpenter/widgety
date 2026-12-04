@@ -3,7 +3,7 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { APP_CONFIG } from '../config';
-import { DASHBOARD_SLOTS, type CatalogPlugin, type InstalledPlugin } from './plugin-models';
+import { DASHBOARD_SLOTS, type CatalogPlugin, type InstalledPlugin, type PluginRating } from './plugin-models';
 
 const API = APP_CONFIG.apiUrl;
 
@@ -23,6 +23,8 @@ export class PluginsStore {
   readonly installedError = signal(false);
   /** Id of the plugin being installed or uninstalled. */
   readonly busy = signal<string | null>(null);
+  /** Id of the plugin whose rating is being saved. */
+  readonly rating = signal<string | null>(null);
 
   /** The plugin in each slot of the dashboard (null = empty slot). */
   readonly slots = computed<(InstalledPlugin | null)[]>(() => {
@@ -74,6 +76,23 @@ export class PluginsStore {
       return true;
     } catch {
       return false;
+    }
+  }
+
+  /** Rates an installed plugin (1-5 stars), or removes the rating with null (FR6). */
+  async rate(pluginId: string, stars: number | null): Promise<boolean> {
+    const url = `${API}/me/plugins/${pluginId}/rating`;
+    this.rating.set(pluginId);
+    try {
+      const rating = await firstValueFrom(
+        stars === null ? this.http.delete<PluginRating>(url) : this.http.put<PluginRating>(url, { stars }),
+      );
+      this.catalog.update((list) => list?.map((p) => (p.id === pluginId ? { ...p, rating } : p)) ?? null);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      this.rating.set(null);
     }
   }
 

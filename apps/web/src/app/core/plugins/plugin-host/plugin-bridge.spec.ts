@@ -10,6 +10,7 @@ function setup(backend: Partial<PluginStorageBackend> = {}) {
     get: vi.fn(async (_p: string, k: string) => store.get(k) ?? null),
     set: vi.fn(async (_p: string, k: string, v: JsonValue) => void store.set(k, v)),
     delete: vi.fn(async (_p: string, k: string) => void store.delete(k)),
+    fetch: vi.fn(async () => ({ status: 200, body: { trains: [] } })),
     ...backend,
   };
   const events = { mounted: vi.fn(), error: vi.fn() };
@@ -57,6 +58,16 @@ describe('PluginBridge', () => {
     send({ kind: 'request', id: 3, method: 'users.list', params: {} }); // not part of the contract: no answer
     expect(await request(4, 'storage.keys', {})).toMatchObject({ ok: true });
     expect(backend.set).not.toHaveBeenCalled();
+    done();
+  });
+
+  it('forwards net.fetch with its own plugin id, only https', async () => {
+    const { backend, request, done } = setup();
+    expect(await request(1, 'net.fetch', { url: 'https://www.lefrecce.it/x', method: 'GET' })).toMatchObject({ ok: true, result: { status: 200 } });
+    expect(backend.fetch).toHaveBeenCalledWith('todo', { url: 'https://www.lefrecce.it/x', method: 'GET' });
+    expect(await request(2, 'net.fetch', { url: 'http://www.lefrecce.it/x' })).toMatchObject({ ok: false });
+    expect(await request(3, 'net.fetch', { url: 'https://a.it', method: 'GET', body: { a: 1 } })).toMatchObject({ ok: false });
+    expect(backend.fetch).toHaveBeenCalledTimes(1);
     done();
   });
 

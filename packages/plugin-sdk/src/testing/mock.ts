@@ -1,6 +1,6 @@
-import { checkKey, checkValue } from '../client';
+import { checkKey, checkNetRequest, checkValue } from '../client';
 import type { PluginContext } from '../plugin';
-import type { JsonValue } from '../protocol';
+import type { JsonValue, NetRequest, NetResponse } from '../protocol';
 
 export interface MockContext extends PluginContext {
   /** What the plugin saved, as the core would store it. */
@@ -15,7 +15,14 @@ export interface MockContext extends PluginContext {
  * A fake core for unit tests: lets a plugin run without the real dashboard, iframe or API.
  * It applies the same rules as the real core (valid keys, JSON values, 100 KB).
  */
-export function createMockContext(options: { pluginId?: string; data?: Record<string, JsonValue> } = {}): MockContext {
+export interface MockOptions {
+  pluginId?: string;
+  data?: Record<string, JsonValue>;
+  /** Fake internet: answers the plugin's ctx.net.fetch calls. Without it every call fails. */
+  net?: (request: NetRequest) => NetResponse | Promise<NetResponse>;
+}
+
+export function createMockContext(options: MockOptions = {}): MockContext {
   const data = new Map<string, JsonValue>(Object.entries(options.data ?? {}).map(([k, v]) => [k, clone(v)]));
   const calls = new Set<Promise<unknown>>();
 
@@ -52,6 +59,15 @@ export function createMockContext(options: { pluginId?: string; data?: Record<st
           data.delete(key);
         }),
       keys: () => track(() => [...data.keys()]),
+    },
+    net: {
+      fetch: (url, init = {}) =>
+        track(() => {
+          const method = init.method ?? 'GET';
+          checkNetRequest(url, method, init.body);
+          if (!options.net) throw new Error('No network in this test');
+          return options.net({ url, method, body: init.body });
+        }).then((response) => response), // the fake can answer with a value or a promise
     },
     async flush() {
       while (calls.size > 0) await Promise.allSettled([...calls]);

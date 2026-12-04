@@ -17,6 +17,8 @@ export interface PluginManifest {
   entry: string;
   /** Icon shown in the store and on the dashboard, relative to the plugin folder. */
   icon: string;
+  /** Optional: what the plugin needs from the core, e.g. the hosts it can reach with ctx.net. */
+  permissions?: { hosts?: string[] };
 }
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -49,6 +51,14 @@ export function validateManifest(value: unknown): string[] {
   for (const key of ['entry', 'icon']) {
     if (typeof m[key] !== 'string' || !FILE.test(m[key])) {
       errors.push(`"${key}" must be a file name inside the plugin folder`);
+    }
+  }
+  const permissions = m['permissions'];
+  if (permissions !== undefined) {
+    const hosts = (permissions as { hosts?: unknown } | null)?.hosts;
+    const hostOk = (h: unknown) => typeof h === 'string' && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(h);
+    if (typeof permissions !== 'object' || permissions === null || (hosts !== undefined && (!Array.isArray(hosts) || !hosts.every(hostOk)))) {
+      errors.push('"permissions.hosts" must be a list of host names, e.g. ["api.example.com"]');
     }
   }
   return errors;

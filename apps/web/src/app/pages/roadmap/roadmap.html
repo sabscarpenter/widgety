@@ -1,0 +1,136 @@
+<app-page-header title="ROADMAP" jp="ロードマップ" />
+
+<div class="roadmap">
+  <section class="window-glow px-window-open board" aria-labelledby="roadmap-title">
+    <div class="frame">
+      <div class="card">
+        <div class="head">
+          <span class="head-title" id="roadmap-title">NEXT PLUGINS</span>
+          <span class="jp">つぎのプラグイン</span>
+          @if (roadmap.proposals()) {
+            <span class="head-count">
+              {{ openCount() }} OPEN
+              @if (auth.isLoggedIn()) {
+                · @if (roadmap.myVote(); as mine) { YOUR VOTE: {{ mine.title | uppercase }} } @else { VOTE NOT USED }
+              }
+            </span>
+          }
+        </div>
+
+        <p class="intro">
+          You have one vote: give it to the plugin you want most, the most voted are built first.
+          Voting another proposal moves your vote there; you can take it back while the voting is open.
+        </p>
+
+        @if (!auth.isLoggedIn()) {
+          <div class="guest">
+            <span class="muted">GUESTS SEE THE RESULTS ONLY</span>
+            <button type="button" class="px-btn primary login" (click)="auth.login()">
+              <span>LOGIN TO VOTE</span><span class="jp">ログイン</span>
+            </button>
+          </div>
+        }
+
+        @if (voteError()) {
+          <p class="status error" role="alert">! COULD NOT SAVE THE VOTE, TRY AGAIN</p>
+        }
+
+        @if (roadmap.proposals(); as proposals) {
+          @for (group of groups(); track group.status) {
+            <div class="group" [attr.aria-label]="group.title">
+              <div class="group-title">
+                <span>{{ group.title }}</span><span class="jp">{{ group.jp }}</span>
+              </div>
+              <ul class="list">
+                @for (p of group.items; track p.id) {
+                  <li class="proposal" [class.voted]="p.voted" [attr.data-status]="p.status">
+                    <span class="rank" aria-hidden="true">
+                      @switch (p.status) {
+                        @case ('open') { #{{ rank(p) }} }
+                        @default { }
+                      }
+                    </span>
+
+                    <div class="body">
+                      <div class="top">
+                        <h3 class="title">{{ p.title }}</h3>
+                        @if (p.voted) {
+                          <span class="tag mine">YOUR VOTE</span>
+                        }
+                      </div>
+                      <p class="desc">{{ p.description }}</p>
+
+                      <div class="result">
+                        <span
+                          class="bar"
+                          role="meter"
+                          aria-valuemin="0"
+                          [attr.aria-valuemax]="roadmap.maxVotes()"
+                          [attr.aria-valuenow]="p.votes"
+                          [attr.aria-label]="p.title + ' votes'"
+                        >
+                          <span class="fill" [style.width.%]="barWidth(p)"></span>
+                        </span>
+                        <span class="count">{{ p.votes }} {{ p.votes === 1 ? 'VOTE' : 'VOTES' }}</span>
+
+                        <span class="action">
+                        @switch (p.status) {
+                          @case ('open') {
+                            @if (auth.isLoggedIn()) {
+                              <button
+                                type="button"
+                                class="vote-btn"
+                                [class.on]="p.voted"
+                                [attr.aria-pressed]="p.voted"
+                                [disabled]="roadmap.busy() === p.id"
+                                [title]="p.voted ? 'Take your vote back' : roadmap.myVote() ? 'Move your vote to ' + p.title : 'Vote for ' + p.title"
+                                (click)="toggleVote(p)"
+                              >
+                                @if (p.voted) {
+                                  <span class="when-idle">VOTED</span><span class="when-hover">UNVOTE</span>
+                                } @else if (roadmap.myVote()) {
+                                  MOVE VOTE
+                                } @else {
+                                  VOTE
+                                }
+                              </button>
+                            }
+                          }
+                          @case ('released') {
+                            @if (p.releasedPlugin; as plugin) {
+                              <!-- the name would not fit in the button: it is in the tooltip -->
+                              <a
+                                class="vote-btn link"
+                                routerLink="/store"
+                                [queryParams]="{ plugin: plugin.id }"
+                                [title]="'Get ' + plugin.name + ' in the Plugin Store'"
+                                [attr.aria-label]="'Get ' + plugin.name + ' in the Plugin Store'"
+                              >
+                                GET IT
+                              </a>
+                            }
+                          }
+                          @default {
+                            <span class="closed-note">VOTING CLOSED</span>
+                          }
+                        }
+                        </span>
+                      </div>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </div>
+          } @empty {
+            <p class="status">NO PROPOSALS YET</p>
+          }
+        } @else if (roadmap.loadError()) {
+          <p class="status error">! COULD NOT LOAD THE ROADMAP</p>
+          <button type="button" class="px-btn retry" (click)="roadmap.load()"><span>RETRY</span></button>
+        } @else {
+          <p class="status">LOADING...</p>
+        }
+      </div>
+    </div>
+  </section>
+</div>

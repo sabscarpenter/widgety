@@ -29,7 +29,9 @@ export const PRESETS = [
 ] as const;
 /** Preset selected the first time the timer is opened (15 minutes). */
 const DEFAULT_PRESET = PRESETS[1];
-const MAX_MINUTES = 180;
+/** Longest custom timer: 23 hours 59 minutes. */
+const MAX_HOURS = 23;
+const MAX_SECONDS = (MAX_HOURS * 60 + 59) * 60;
 const SEGMENTS = 20;
 
 const todayString = () => new Date().toISOString().slice(0, 10);
@@ -44,7 +46,7 @@ function readState(value: unknown): TimerState {
   const base = initialState();
   if (typeof value !== 'object' || value === null) return base;
   const v = value as Partial<TimerState>;
-  const duration = Number.isInteger(v.duration) && v.duration! > 0 && v.duration! <= MAX_MINUTES * 60 ? v.duration! : base.duration;
+  const duration = Number.isInteger(v.duration) && v.duration! > 0 && v.duration! <= MAX_SECONDS ? v.duration! : base.duration;
   return {
     preset: typeof v.preset === 'string' ? v.preset : base.preset,
     duration,
@@ -61,10 +63,44 @@ function isVoiceChoice(value: unknown): value is VoiceChoice {
   return value === 'random' || value === 'beep' || PHRASES.some((p) => p.id === value);
 }
 
+/** "15 MIN", "2 H", "1 H 30 MIN". */
+export function durationLabel(seconds: number): string {
+  const minutes = Math.round(seconds / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h === 0 ? `${m} MIN` : m === 0 ? `${h} H` : `${h} H ${m} MIN`;
+}
+
+/** Pixel "play" triangle, centred in its button (the pixel font has no ▶). */
+function playIcon(): SVGSVGElement {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 4 7');
+  svg.setAttribute('width', '6');
+  svg.setAttribute('height', '10');
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  svg.setAttribute('fill', 'currentColor');
+  svg.setAttribute('aria-hidden', 'true');
+  // columns of 7, 5, 3 and 1 pixels: a full triangle pointing right
+  [7, 5, 3, 1].forEach((height, x) => {
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', String(x));
+    rect.setAttribute('y', String(x));
+    rect.setAttribute('width', '1');
+    rect.setAttribute('height', String(height));
+    svg.append(rect);
+  });
+  return svg;
+}
+
+/** MM:SS, or H:MM:SS from one hour up. */
 export function formatTime(seconds: number): string {
   const s = Math.max(0, Math.ceil(seconds));
-  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  const h = Math.floor(s / 3600);
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
+
 
 class TimerApp {
   private state = initialState();
@@ -77,11 +113,19 @@ class TimerApp {
   private readonly presets = h('div', { class: 'presets', role: 'group', 'aria-label': 'Presets' });
   private readonly startButton = h('button', { class: 'w-btn primary', type: 'button', onclick: () => this.startPause() });
   private readonly resetButton = h('button', { class: 'w-btn', type: 'button', onclick: () => this.reset() }, 'RESET');
+  private readonly hours = h('input', {
+    class: 'w-input',
+    type: 'number',
+    min: '0',
+    max: String(MAX_HOURS),
+    value: '0',
+    'aria-label': 'Custom hours',
+  });
   private readonly minutes = h('input', {
     class: 'w-input',
     type: 'number',
-    min: '1',
-    max: String(MAX_MINUTES),
+    min: '0',
+    max: '59',
     value: '10',
     'aria-label': 'Custom minutes',
   });
@@ -106,9 +150,11 @@ class TimerApp {
         class: 'custom',
         onsubmit: (e: Event) => {
           e.preventDefault();
-          this.setCustom(Number(this.minutes.value));
+          this.setCustom(Number(this.hours.value || 0), Number(this.minutes.value || 0));
         },
       },
+      this.hours,
+      h('span', { class: 'w-label' }, 'H'),
       this.minutes,
       h('span', { class: 'w-label' }, 'MIN'),
       h('button', { class: 'w-btn', type: 'submit' }, 'SET'),
@@ -126,7 +172,7 @@ class TimerApp {
         { class: 'voice' },
         h('span', { class: 'w-label' }, 'VOICE'),
         this.voiceSelect,
-        h('button', { class: 'w-btn icon', type: 'button', title: 'Test the voice', 'aria-label': 'Test the voice', onclick: () => this.testVoice() }, '▶'),
+        h('button', { class: 'w-btn icon', type: 'button', title: 'Test the voice', 'aria-label': 'Test the voice', onclick: () => this.testVoice() }, playIcon()),
       ),
       h('div', { class: 'footer' }, this.todayCount, this.status),
     );
@@ -199,12 +245,16 @@ class TimerApp {
     this.changed();
   }
 
-  private setCustom(minutes: number): void {
-    if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_MINUTES) {
-      this.setStatus(`! 1-${MAX_MINUTES} MIN`);
+  /** Custom length: hours (0-23) and minutes (0-59), at least 1 minute. */
+  private setCustom(hours: number, minutes: number): void {
+    const ok =
+      Number.isInteger(hours) && Number.isInteger(minutes) && hours >= 0 && hours <= MAX_HOURS && minutes >= 0 && minutes <= 59 && hours * 60 + minutes >= 1;
+    if (!ok) {
+      this.setStatus(`! 0-${MAX_HOURS} H, 0-59 MIN`);
       return;
     }
-    this.choose('custom', minutes);
+    this.setStatus('');
+    this.choose('custom', hours * 60 + minutes);
   }
 
   private tick(): void {
@@ -285,7 +335,7 @@ class TimerApp {
         ? 'RUNNING...'
         : this.state.remaining < this.state.duration
           ? 'PAUSED'
-          : `READY · ${this.state.duration / 60} MIN`;
+          : `READY · ${durationLabel(this.state.duration)}`;
     this.todayCount.textContent = `DONE TODAY: ${this.state.today.count}`;
     this.renderTime();
   }
@@ -293,6 +343,7 @@ class TimerApp {
   private renderTime(): void {
     const left = this.secondsLeft();
     this.display.textContent = formatTime(left);
+    this.display.classList.toggle('long', this.state.duration >= 3600); // H:MM:SS needs a smaller font
     const done = Math.round((1 - left / this.state.duration) * SEGMENTS);
     [...this.progress.children].forEach((segment, i) => segment.classList.toggle('on', i < done));
   }

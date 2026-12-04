@@ -98,6 +98,50 @@
                   @if (p.rating.count > 0) { ({{ p.rating.count }}) }
                 </span>
               </dd>
+              @if (auth.isLoggedIn()) {
+                <dt>YOUR RATING</dt>
+                <dd class="mine">
+                  @if (p.installed) {
+                    <!-- the stars light up under the mouse: a preview of the rating before the click -->
+                    <span class="rate" role="radiogroup" aria-label="Your rating" (mouseleave)="hoverStar.set(0)">
+                      @for (n of starValues; track n) {
+                        <button
+                          type="button"
+                          class="star-btn"
+                          role="radio"
+                          [class.on]="n <= (hoverStar() || p.rating.mine || 0)"
+                          [class.preview]="hoverStar() > 0"
+                          [attr.aria-checked]="p.rating.mine === n"
+                          [attr.aria-label]="n + (n === 1 ? ' star' : ' stars')"
+                          [disabled]="plugins.rating() === p.id"
+                          (mouseenter)="hoverStar.set(n)"
+                          (focus)="hoverStar.set(n)"
+                          (blur)="hoverStar.set(0)"
+                          (click)="rate(p, n)"
+                        >
+                          <span class="star"></span>
+                        </button>
+                      }
+                    </span>
+                    @if (p.rating.mine) {
+                      <button type="button" class="clear" [disabled]="plugins.rating() === p.id" (click)="rate(p, null)">
+                        CLEAR
+                      </button>
+                    } @else {
+                      <span class="muted">CLICK A STAR</span>
+                    }
+                  } @else if (p.rating.mine) {
+                    <span class="stars" [attr.aria-label]="p.rating.mine + ' out of 5'">
+                      @for (on of stars(p.rating.mine); track $index) {
+                        <span class="star" [class.on]="on"></span>
+                      }
+                    </span>
+                    <span class="muted">INSTALL IT TO CHANGE</span>
+                  } @else {
+                    <span class="muted">INSTALL IT TO RATE</span>
+                  }
+                </dd>
+              }
               <dt>INSTALLS</dt>
               <dd>{{ p.installs }}</dd>
               <dt>STATUS</dt>
@@ -133,6 +177,8 @@
 
             @if (actionError()) {
               <p class="status error">! SOMETHING WENT WRONG, TRY AGAIN</p>
+            } @else if (ratingError()) {
+              <p class="status error">! COULD NOT SAVE THE RATING, TRY AGAIN</p>
             } @else if (p.installed && selectedSlot() === null) {
               <p class="hint">Open the dashboard and click an empty slot to place it.</p>
             } @else if (p.installed) {

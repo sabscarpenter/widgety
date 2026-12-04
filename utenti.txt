@@ -4,12 +4,44 @@ WIDGETY - UTENTI
 
 UTENTI DELL'APP
 -----------------------------------------------------------
-Ruolo          Username       Password
-Admin          admin          1234
-Utente         mentaldora     1234
+Ruolo              Username       Password
+Admin principale   admin          1234
+Utente             mentaldora     1234
+
+Questi due tengono "1234" per comodità di sviluppo: le regole qui sotto valgono
+per le password NUOVE (registrazione, primo accesso, cambio password).
 
 Chi si registra dalla pagina "Sign up" diventa un utente normale (ruolo "user").
-La password deve avere almeno 4 caratteri.
+Gli account non hanno email: basta username e password.
+
+Altri utenti e admin si creano dal pannello admin (http://localhost:4200/admin):
+le credenziali arrivano all'email scritta in "SEND TO", che non viene salvata
+(in sviluppo arrivano su Mailpit, http://localhost:8025, non nelle caselle vere),
+e al primo accesso Keycloak chiede di cambiare la password.
+Ogni admin crea utenti e admin, sospende ed elimina gli utenti; solo l'admin
+principale sospende o elimina gli altri admin. Nessuno tocca l'admin principale.
+
+
+REGOLE DELLE PASSWORD
+---------------------
+- da 8 a 64 caratteri
+- almeno una maiuscola, una minuscola, una cifra e un simbolo (es. ! ? # @)
+- non deve contenere lo username
+- non può essere una delle ultime 3 usate
+Esempio valido:  Eva-01!unit
+Cambiare la propria password:  Profile -> riquadro PASSWORD -> CHANGE PASSWORD
+(se l'ultimo login risale a più di 5 minuti fa, Keycloak chiede prima la password attuale)
+
+
+PASSWORD SBAGLIATE (blocco del login)
+-------------------------------------
+- 3 password sbagliate      -> login bloccato per 15 minuti
+- ogni altra sbagliata      -> 15 minuti in più (30, 45, 60...), al massimo 1 giorno
+- il conteggio si azzera con un login riuscito o dopo 1 giorno senza errori
+- tentativi a meno di 1 secondo l'uno dall'altro (un programma) -> 1 minuto di blocco
+Durante il blocco anche la password giusta viene rifiutata, con lo stesso messaggio.
+Sbloccare subito: pannello admin -> accanto all'utente LOCKED -> UNLOCK
+(oppure console Keycloak -> Users -> utente -> sbloccare "Temporarily locked").
 
 
 CONSOLE DI KEYCLOAK (http://localhost:8080/admin)
@@ -19,8 +51,8 @@ admin          admin
 
 Serve a gestire utenti e ruoli. ATTENZIONE: questo "admin" è un account diverso
 dall'admin dell'app, anche se ha lo stesso nome.
-Per rendere admin un utente: realm "widgety" -> Users -> utente -> Role mapping
--> Assign role -> "admin".
+Per rendere admin un utente già esistente: realm "widgety" -> Users -> utente ->
+Role mapping -> Assign role -> "admin" (i nuovi si creano già admin dal pannello).
 
 
 DATABASE
@@ -31,6 +63,8 @@ widgety        widgety        widgety
 
 DOVE SONO DEFINITI
 ------------------
-Utenti dell'app:     infra/keycloak/widgety-realm.json (usato solo al primo avvio)
+Utenti dell'app:     infra/keycloak/widgety-realm.json (usato solo al primo avvio; le password
+                     sono salvate come hash, perché "1234" non passerebbe le regole)
+Regole e blocco:     infra/keycloak/widgety-realm.json e infra/keycloak/update-realm.sh
 Console Keycloak:    .env (KEYCLOAK_ADMIN, KEYCLOAK_ADMIN_PASSWORD)
 Database:            .env (POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB)

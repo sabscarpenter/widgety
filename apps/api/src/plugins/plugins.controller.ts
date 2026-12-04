@@ -5,6 +5,8 @@ import { CatalogService, type CatalogPlugin } from './catalog.service.js';
 import { InstallationsService, type InstalledPlugin } from './installations.service.js';
 import { checkPluginId, checkStorageKey } from './plugin-ids.js';
 import { PluginDataService } from './plugin-data.service.js';
+import { PluginNetService, type NetRequest, type NetResult } from './plugin-net.service.js';
+import { RatingsService, type RatingSummary } from './ratings.service.js';
 
 /**
  * Plugin endpoints. Everything under /me needs a login (global AuthGuard);
@@ -16,6 +18,8 @@ export class PluginsController {
     private readonly catalog: CatalogService,
     private readonly installations: InstallationsService,
     private readonly data: PluginDataService,
+    private readonly net: PluginNetService,
+    private readonly ratings: RatingsService,
   ) {}
 
   // ---------- Plugin Store ----------
@@ -24,6 +28,19 @@ export class PluginsController {
   @Get('plugins')
   list(@CurrentUser() user?: AuthUser): Promise<CatalogPlugin[]> {
     return this.catalog.list(user);
+  }
+
+  // ---------- ratings (FR6) ----------
+
+  /** Body: { "stars": 1-5 }. Only for an installed plugin; rating again changes the rating. */
+  @Put('me/plugins/:pluginId/rating')
+  rate(@CurrentUser() user: AuthUser, @Param('pluginId') pluginId: string, @Body() body: { stars?: unknown }): Promise<RatingSummary> {
+    return this.ratings.rate(user, checkPluginId(pluginId), body?.stars);
+  }
+
+  @Delete('me/plugins/:pluginId/rating')
+  unrate(@CurrentUser() user: AuthUser, @Param('pluginId') pluginId: string): Promise<RatingSummary> {
+    return this.ratings.unrate(user, checkPluginId(pluginId));
   }
 
   // ---------- installed plugins and dashboard ----------
@@ -83,6 +100,15 @@ export class PluginsController {
     @Body() body: { value?: unknown },
   ): Promise<void> {
     return this.data.set(user, checkPluginId(pluginId), checkStorageKey(key), body?.value);
+  }
+
+  // ---------- internet access (called by the core on behalf of a plugin) ----------
+
+  /** Body: { "url": "https://...", "method": "GET" | "POST", "body"?: <JSON> } */
+  @Post('me/plugins/:pluginId/net')
+  @HttpCode(200)
+  fetch(@CurrentUser() user: AuthUser, @Param('pluginId') pluginId: string, @Body() body: NetRequest): Promise<NetResult> {
+    return this.net.fetch(user, checkPluginId(pluginId), body ?? {});
   }
 
   @Delete('me/plugins/:pluginId/data/:key')

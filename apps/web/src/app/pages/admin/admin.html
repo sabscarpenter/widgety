@@ -1,0 +1,26 @@
+<app-page-header title="ADMIN" jp="かんりパネル" />
+
+<nav class="tabs px-window-open" role="tablist" aria-label="Admin sections">
+  @for (s of sections; track s.id) {
+    <button
+      type="button"
+      class="tab"
+      role="tab"
+      [class.on]="section() === s.id"
+      [attr.aria-selected]="section() === s.id"
+      (click)="section.set(s.id)"
+    >
+      <span>{{ s.label }}</span><span class="jp">{{ s.jp }}</span>
+    </button>
+  }
+</nav>
+
+<!-- each section opens its windows with the usual animation -->
+@switch (section()) {
+  @case ('users') {
+    <app-admin-users class="section" />
+  }
+  @case ('roadmap') {
+    <app-admin-roadmap class="section" />
+  }
+}

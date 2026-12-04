@@ -16,12 +16,12 @@ const timer: CatalogPlugin = {
   version: '1.0.0',
   icon: '/plugins/timer/icon.svg',
   entryUrl: '/plugins/timer/index.js',
-  rating: { average: 4.2, count: 5 },
+  rating: { average: 4.2, count: 5, mine: null },
   installs: 12,
   installed: false,
 };
 
-async function render(loggedIn: boolean) {
+async function render(loggedIn: boolean, plugin: CatalogPlugin = timer) {
   const login = vi.fn();
   TestBed.configureTestingModule({
     imports: [StorePage],
@@ -38,7 +38,7 @@ async function render(loggedIn: boolean) {
   const fixture = TestBed.createComponent(StorePage);
   const http = TestBed.inject(HttpTestingController);
   fixture.detectChanges();
-  http.expectOne(`${API}/plugins`).flush([timer]);
+  http.expectOne(`${API}/plugins`).flush([plugin]);
   if (loggedIn) http.expectOne(`${API}/me/plugins`).flush([]);
   await fixture.whenStable();
   fixture.detectChanges();
@@ -91,5 +91,35 @@ describe('StorePage', () => {
     expect(root.querySelector('.tag')?.textContent).toBe('INSTALLED');
     expect(root.querySelector('.actions')?.textContent).toContain('UNINSTALL');
     expect(root.querySelector('.hint')?.textContent).toContain('click an empty slot');
+  });
+
+  it('rates an installed plugin with the stars and shows the new average (FR6)', async () => {
+    const { root, open, http, fixture } = await render(true, { ...timer, installed: true });
+    open();
+    const buttons = root.querySelectorAll<HTMLButtonElement>('.star-btn');
+    expect(buttons).toHaveLength(5);
+    expect(root.querySelector('.mine')?.textContent).toContain('CLICK A STAR');
+
+    buttons[2].click();
+    const put = http.expectOne({ method: 'PUT', url: `${API}/me/plugins/timer/rating` });
+    expect(put.request.body).toEqual({ stars: 3 });
+    put.flush({ average: 4, count: 6, mine: 3 });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.star-btn.on')).toHaveLength(3);
+    expect(root.querySelector('.stats dd')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('4 (6)');
+
+    root.querySelector<HTMLButtonElement>('.clear')!.click();
+    http.expectOne({ method: 'DELETE', url: `${API}/me/plugins/timer/rating` }).flush({ average: 4.2, count: 5, mine: null });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.star-btn.on')).toHaveLength(0);
+  });
+
+  it('asks to install a plugin before rating it', async () => {
+    const { root, open } = await render(true);
+    open();
+    expect(root.querySelector('.star-btn')).toBeNull();
+    expect(root.querySelector('.mine')?.textContent).toContain('INSTALL IT TO RATE');
   });
 });

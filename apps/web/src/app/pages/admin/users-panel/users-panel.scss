@@ -1,0 +1,212 @@
+@use '../admin-windows';
+
+.roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+
+  .mini {
+    padding: 8px;
+    font-size: 8px;
+  }
+}
+
+.password {
+  display: flex;
+  gap: 6px;
+
+  .input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mini {
+    flex: none;
+  }
+}
+
+.hint {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.1;
+  color: var(--c-muted);
+}
+
+// the rules of the password: lit when the password follows them
+.rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 3px 5px;
+    font-family: var(--font-pixel);
+    font-size: 6px;
+    color: var(--c-red-dim);
+    border: 1px solid var(--c-red-dim);
+
+    &.ok {
+      color: var(--c-black);
+      background: var(--c-red);
+      border-color: var(--c-red);
+    }
+  }
+}
+
+.dev-mail {
+  margin: 0;
+  padding: 6px 8px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  line-height: 1.6;
+  color: var(--c-text);
+  border: 2px dashed var(--c-red-dim);
+
+  a {
+    color: var(--c-red-hot);
+  }
+}
+
+.search {
+  flex: none;
+  padding: 4px 8px;
+  font-size: 18px;
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+/* ---------- accounts ---------- */
+
+// avatar | name and email | actions, then the meta line (and an error) under the whole row
+.user {
+  display: grid;
+  flex: none;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 10px;
+  background: rgba(5, 1, 3, 0.6);
+  border: 2px solid var(--c-red-dim);
+
+  &.suspended {
+    border-style: dashed;
+
+    .avatar,
+    .name {
+      opacity: 0.55;
+    }
+  }
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  background: var(--c-black);
+  border: 2px solid var(--c-red-dim);
+
+  img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    image-rendering: pixelated;
+  }
+}
+
+.initial {
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  color: var(--c-red);
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.name-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 21px;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag {
+  &[data-role='main-admin'] {
+    color: var(--c-black);
+    background: var(--c-text);
+  }
+
+  &.you {
+    color: var(--c-text);
+    background: transparent;
+    border: 1px solid var(--c-text);
+  }
+
+  &.off {
+    color: var(--c-black);
+    background: var(--c-muted);
+  }
+
+  &.lock {
+    color: var(--c-black);
+    background: var(--c-red-hot);
+  }
+}
+
+.meta,
+.lock-line,
+.row-error {
+  grid-column: 1 / -1;
+}
+
+.lock-line {
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  line-height: 1.4;
+  color: var(--c-red-hot);
+}
+
+.meta {
+  overflow: hidden;
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  line-height: 1.4;
+  color: var(--c-red-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+
+  .mini {
+    min-width: 76px;
+  }
+
+  .danger {
+    margin-left: 0;
+  }
+}

@@ -11,7 +11,8 @@ export type Level = 'easy' | 'normal' | 'hard';
 export const LEVELS: Record<Level, { cols: number; rows: number; mines: number }> = {
   easy: { cols: 8, rows: 8, mines: 10 },
   normal: { cols: 10, rows: 10, mines: 16 },
-  hard: { cols: 12, rows: 12, mines: 28 },
+  // wider than tall: in the dashboard slot the free room is wide, so the cells stay bigger
+  hard: { cols: 13, rows: 10, mines: 26 },
 };
 
 export type Phase = 'ready' | 'playing' | 'won' | 'lost';

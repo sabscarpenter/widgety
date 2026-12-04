@@ -75,7 +75,7 @@ describe('Minesweeper plugin', () => {
   it('changes level', async () => {
     const { root, cells } = await mount();
     [...root.querySelectorAll<HTMLButtonElement>('.levels button')].find((b) => b.textContent === 'HARD')!.click();
-    expect(cells()).toHaveLength(144);
-    expect(root.querySelector('[aria-label="Mines left"]')?.textContent).toBe('028');
+    expect(cells()).toHaveLength(130); // 13 x 10, wider than tall
+    expect(root.querySelector('[aria-label="Mines left"]')?.textContent).toBe('026');
   });
 });

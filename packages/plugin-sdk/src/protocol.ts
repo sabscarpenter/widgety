@@ -13,6 +13,8 @@
  *        core -> plugin: response { id, ok, result | error }
  *
  * Changing anything here is a breaking change for every plugin: bump CONTRACT_VERSION.
+ * Adding a new method is not: plugins built before simply do not call it (net.fetch was
+ * added this way, contract v1 stays the same for the existing plugins).
  */
 
 /** Version of the contract. Only breaking changes increase it. */
@@ -58,13 +60,35 @@ export interface PluginApi {
   'storage.delete': { params: { key: string }; result: null };
   /** All the keys saved by this plugin for the current user. */
   'storage.keys': { params: Record<string, never>; result: string[] };
+  /**
+   * Internet access through the core: only HTTPS, only to the hosts listed in the plugin's
+   * manifest (permissions.hosts) and allowed by the catalog. The plugin page itself can
+   * never reach the network (sandbox + CSP).
+   */
+  'net.fetch': { params: NetRequest; result: NetResponse };
 }
+
+export interface NetRequest {
+  url: string;
+  method?: 'GET' | 'POST';
+  /** JSON body, POST only (max 20 KB). */
+  body?: JsonValue;
+}
+
+export interface NetResponse {
+  status: number;
+  /** Parsed JSON when the server answers with JSON, otherwise the text (or null). */
+  body: JsonValue | string | null;
+}
+
+/** Biggest JSON body a plugin can send. */
+export const MAX_NET_BODY_BYTES = 20 * 1024;
 
 export type MethodName = keyof PluginApi;
 export type MethodParams<M extends MethodName> = PluginApi[M]['params'];
 export type MethodResult<M extends MethodName> = PluginApi[M]['result'];
 
-export const METHODS: readonly MethodName[] = ['storage.get', 'storage.set', 'storage.delete', 'storage.keys'];
+export const METHODS: readonly MethodName[] = ['storage.get', 'storage.set', 'storage.delete', 'storage.keys', 'net.fetch'];
 
 export function isMethodName(value: unknown): value is MethodName {
   return typeof value === 'string' && (METHODS as readonly string[]).includes(value);

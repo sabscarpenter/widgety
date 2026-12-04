@@ -57,3 +57,18 @@ describe('createMockContext', () => {
     await expect(ctx.storage.get('a')).rejects.toThrow('Storage not available');
   });
 });
+
+describe('manifest permissions', () => {
+  const valid = { id: 'x', name: 'X', version: '1.0.0', description: 'x', contractVersion: 1, entry: 'index.js', icon: 'icon.svg' };
+  it('accepts a list of host names and refuses anything else', () => {
+    expect(validateManifest({ ...valid, permissions: { hosts: ['www.lefrecce.it'] } })).toEqual([]);
+    expect(validateManifest({ ...valid, permissions: { hosts: ['https://x.com/path'] } })).toHaveLength(1);
+    expect(validateManifest({ ...valid, permissions: 'all' })).toHaveLength(1);
+  });
+
+  it('the mock context fakes the internet for plugin tests', async () => {
+    const ctx = createMockContext({ net: ({ url }) => ({ status: 200, body: url }) });
+    await expect(ctx.net.fetch('https://a.com/b')).resolves.toEqual({ status: 200, body: 'https://a.com/b' });
+    await expect(createMockContext().net.fetch('https://a.com')).rejects.toThrow('No network');
+  });
+});

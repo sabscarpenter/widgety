@@ -1,0 +1,156 @@
+<!-- new account: user or admin; the credentials go by email, the address is not saved -->
+<section class="window-glow px-window-open side" aria-labelledby="account-title">
+  <div class="frame">
+    <form class="card" (submit)="create($event)">
+      <div class="head">
+        <span class="head-title" id="account-title">NEW ACCOUNT</span>
+        <span class="jp">あたらしいアカウント</span>
+      </div>
+
+      <div class="field">
+        <span class="label" id="role-label">ROLE</span>
+        <div class="roles" role="radiogroup" aria-labelledby="role-label">
+          <button type="button" class="mini" role="radio" [class.on]="role() === 'user'" [attr.aria-checked]="role() === 'user'" (click)="role.set('user')">USER</button>
+          <button type="button" class="mini" role="radio" [class.on]="role() === 'admin'" [attr.aria-checked]="role() === 'admin'" (click)="role.set('admin')">ADMIN</button>
+        </div>
+      </div>
+
+      <label class="field">
+        <span class="label">USERNAME</span>
+        <input class="input" type="text" name="username" maxlength="30" autocomplete="off" placeholder="e.g. asuka" [value]="username()" (input)="username.set(value($event))" />
+      </label>
+
+      <div class="field">
+        <label class="label" for="new-password">PASSWORD <span class="left">TEMPORARY</span></label>
+        <div class="password">
+          <input id="new-password" class="input" type="text" name="password" maxlength="64" autocomplete="new-password" placeholder="or GENERATE" [value]="password()" (input)="password.set(value($event))" />
+          <button type="button" class="mini" (click)="generate()">GENERATE</button>
+        </div>
+        <ul class="rules" aria-label="Password rules">
+          @for (rule of rules(); track rule.id) {
+            <li [class.ok]="rule.ok">{{ rule.label }}</li>
+          }
+        </ul>
+      </div>
+
+      <label class="field">
+        <span class="label">SEND TO <span class="left">NOT SAVED</span></span>
+        <input class="input" type="email" name="email" maxlength="255" autocomplete="off" placeholder="email of the new {{ role() === 'admin' ? 'admin' : 'user' }}" [value]="email()" (input)="email.set(value($event))" />
+      </label>
+
+      <p class="hint">At the first login a new password is asked, with the same rules.</p>
+      @if (store.delivery() === 'mailpit') {
+        <p class="dev-mail">
+          DEV MODE: EMAILS GO TO <a href="http://localhost:8025" target="_blank" rel="noopener">MAILPIT · LOCALHOST:8025</a>, NOT TO REAL INBOXES
+        </p>
+      } @else if (store.delivery() === 'log') {
+        <p class="dev-mail">NO MAIL SERVER: EMAILS ARE ONLY WRITTEN IN THE API LOG</p>
+      }
+
+      <button type="submit" class="px-btn primary" [disabled]="!canCreate() || creating()">
+        <span>{{ creating() ? 'CREATING...' : 'CREATE & SEND' }}</span><span class="jp">さくせい</span>
+      </button>
+      @if (result(); as r) {
+        <p #resultLine class="status" [class.ok]="r.kind === 'ok'" [class.error]="r.kind !== 'ok'" role="status">{{ r.text }}</p>
+      }
+    </form>
+  </div>
+</section>
+
+<!-- every account -->
+<section class="window-glow px-window-open fill" aria-labelledby="users-title">
+  <div class="frame">
+    <div class="card">
+      <div class="head">
+        <span class="head-title" id="users-title">USERS</span>
+        <span class="jp">ユーザー</span>
+        @if (store.users()) {
+          <span class="head-count">{{ counts().all }} ACCOUNTS · {{ counts().admins }} ADMINS · {{ counts().suspended }} SUSPENDED</span>
+        }
+      </div>
+
+      <input class="input search" type="search" aria-label="Search users" placeholder="Search by username" [value]="query()" (input)="query.set(value($event))" />
+
+      @if (store.users()) {
+        <ul class="list">
+          @for (u of filtered(); track u.id) {
+            <li class="user" [class.suspended]="u.suspended">
+              <span class="avatar">
+                @if (u.avatar) {
+                  <img [src]="avatarSrc(u.avatar)" alt="" width="40" height="40" />
+                } @else {
+                  <span class="initial" aria-hidden="true">{{ u.username.charAt(0).toUpperCase() }}</span>
+                }
+              </span>
+
+              <div class="info">
+                <div class="name-line">
+                  <span class="name">{{ u.username }}</span>
+                  @if (u.role !== 'user') {
+                    <span class="tag" [attr.data-role]="u.role">{{ roleLabel[u.role] }}</span>
+                  }
+                  @if (u.isYou) {
+                    <span class="tag you">YOU</span>
+                  }
+                  @if (u.suspended) {
+                    <span class="tag off">SUSPENDED</span>
+                  }
+                  @if (u.lockedUntil) {
+                    <span class="tag lock">LOCKED</span>
+                  }
+                </div>
+              </div>
+
+              @if (u.canManage || u.lockedUntil) {
+                <div class="actions">
+                  @if (u.lockedUntil) {
+                    <button type="button" class="mini primary" [disabled]="store.busy() === u.id" title="Give the login back now" (click)="unlock(u)">
+                      UNLOCK
+                    </button>
+                  }
+                  @if (u.canManage) {
+                    <button type="button" class="mini" [disabled]="store.busy() === u.id" (click)="toggleSuspend(u)">
+                      {{ u.suspended ? 'RESTORE' : 'SUSPEND' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="mini danger"
+                      [class.confirm]="confirmDeleteId() === u.id"
+                      [disabled]="store.busy() === u.id"
+                      [title]="confirmDeleteId() === u.id ? 'Click again: the account and all its data are deleted' : 'Delete the account'"
+                      (click)="remove(u)"
+                    >
+                      {{ confirmDeleteId() === u.id ? 'SURE?' : 'DELETE' }}
+                    </button>
+                  }
+                </div>
+              }
+
+              <!-- under the whole row: the actions leave too little room beside the name -->
+              <span class="meta">
+                @if (u.firstLoginAt) {
+                  JOINED {{ u.firstLoginAt | date: 'dd.MM.yyyy' }} · {{ u.plugins }} {{ u.plugins === 1 ? 'PLUGIN' : 'PLUGINS' }}
+                } @else {
+                  CREATED {{ u.createdAt | date: 'dd.MM.yyyy' }} · NEVER LOGGED IN
+                }
+              </span>
+              @if (u.lockedUntil) {
+                <span class="lock-line">LOGIN LOCKED UNTIL {{ u.lockedUntil | date: 'dd.MM HH:mm' }} · TOO MANY WRONG PASSWORDS</span>
+              }
+              @if (rowError()?.id === u.id) {
+                <span class="status error row-error" role="alert">! {{ rowError()!.text.toUpperCase() }}</span>
+              }
+            </li>
+          } @empty {
+            <li class="status">NO ACCOUNT FOUND</li>
+          }
+        </ul>
+      } @else if (store.loadError()) {
+        <p class="status error">! COULD NOT LOAD THE USERS</p>
+        <button type="button" class="px-btn retry" (click)="store.load()"><span>RETRY</span></button>
+      } @else {
+        <p class="status">LOADING...</p>
+      }
+    </div>
+  </div>
+</section>

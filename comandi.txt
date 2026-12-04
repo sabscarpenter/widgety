@@ -19,8 +19,9 @@ INDIRIZZI
 Web app:     http://localhost:4200
 API:         http://localhost:3000
 Keycloak:    http://localhost:8080/admin
-Plugin:      http://localhost:4300/plugins   (elenco dei plugin compilati)
-Database:    localhost:5433   (5433 perché la 5432 è del PostgreSQL di Windows)
+Plugin:      http://localhost:4300/plugins
+Email:       http://localhost:8025
+Database:    localhost:5433
 
 Utenti e password:    vedi utenti.txt
 
@@ -33,6 +34,7 @@ Web app:     docker compose logs -f web
 Keycloak:    docker compose logs -f keycloak
 Plugin:      docker compose logs -f plugins
 Database:    docker compose logs -f postgres
+Email:       docker compose logs -f mailpit
 
 
 DATABASE
@@ -46,14 +48,6 @@ Dentro psql:
   \q                         uscire
 
 
-TEMA DELLE PAGINE DI LOGIN (Keycloakify)
-----------------------------------------
-Codice del tema:           apps/keycloak-theme/src/login/  (Template.tsx, main.css, i18n.ts)
-Dopo averlo modificato:    docker compose run --rm keycloak-theme
-                           docker compose restart keycloak
-(la compilazione dura circa un minuto; a ogni "docker compose up" viene rifatta da sola)
-
-
 LIBRERIE
 --------
 Aggiungere all'API:        docker compose run --rm deps npm install <pacchetto> -w apps/api
@@ -63,21 +57,17 @@ Dopo:                      docker compose restart api web
 (dopo "deps" va SEMPRE riavviato web: il dev server tiene in cache le vecchie librerie)
 
 
-PLUGIN
-------
-Codice:                    plugins/<nome>/   (plugin.json, icon.svg, src/plugin.ts)
-Contratto (SDK):           packages/plugin-sdk/
-Compilazione:              automatica, la fa il servizio "plugins" quando salvi un file
-Test di tutti i plugin:    docker compose run --rm --no-deps deps npm run test:plugins
-Registrare nel catalogo:   docker compose exec api npm run db:seed -w apps/api
-Rifare l'icona:            docker compose run --rm --no-deps deps npm run icon -w @widgety/plugin-<nome>
-                           (il nome dell'icona pixelarticons è nello script "icon" di plugins/<nome>/package.json;
-                            elenco icone: https://pixelarticons.com)
-Voci del timer (VOICEVOX): 1) docker compose --profile tools up -d voicevox
-                           2) node plugins/timer/scripts/make-voices.mjs
-                           3) docker compose --profile tools stop voicevox
-                           (frasi in plugins/timer/src/voices/phrases.ts; l'immagine pesa ~2 GB:
-                            per liberare spazio  docker rmi voicevox/voicevox_engine:cpu-latest)
+SPAZIO SU DISCO (Docker)
+------------------------
+Il disco virtuale di Docker si allarga ma non si restringe da solo: compattarlo ogni tanto (es. una volta al mese).
+Non cancella immagini, volumi (database compreso) o container.
+Un solo comando, da PowerShell nella cartella del progetto (Docker può essere aperto o chiuso):
+                               powershell -ExecutionPolicy Bypass -File infra\docker\compatta-disco.ps1
+Fa da solo: toglie la cache di build, chiude Docker Desktop e WSL, compatta il disco
+(Windows chiede il permesso di amministratore: dire Sì), riapre Docker Desktop.
+Alla fine scrive quanto pesa il disco prima e dopo. Poi:  docker compose up -d
+Vecchie immagini senza nome:   docker image prune -f
+MAI usare:                     docker system prune --volumes
 
 
 GIT
@@ -89,13 +79,6 @@ Salvare:          git add .
 Caricare:         git push
 Scaricare:        git pull
 Storico:          git log --oneline
-
-
-DOCUMENTAZIONE
---------------
-Nella chat di Claude:     /update-docs
-Con indicazioni:          /update-docs <cosa approfondire>
-Regole del comando:       .claude/skills/update-docs/SKILL.md
 
 
 CLAUDE

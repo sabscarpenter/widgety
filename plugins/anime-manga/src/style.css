@@ -1,0 +1,216 @@
+.am {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 100%;
+  padding: 8px 10px;
+}
+
+.am > * {
+  flex-shrink: 0;
+}
+
+.am > .w-status:empty {
+  display: none;
+}
+
+/* ---------- anime / manga, to watch / watched ---------- */
+
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.seg .w-btn {
+  min-height: 20px;
+  padding: 3px 4px;
+  font-size: 6px;
+}
+
+.count {
+  padding: 1px 3px;
+  font-size: 6px;
+  color: var(--c-black);
+  background: var(--c-red-dim);
+}
+
+.w-btn.active .count {
+  background: var(--c-text);
+}
+
+/* ---------- search ---------- */
+
+.add {
+  position: relative;
+}
+
+.add .w-input {
+  width: 100%;
+  padding: 2px 6px;
+  font-size: 17px;
+}
+
+/* the browser's own "clear" cross of search fields does not fit the style */
+.add .w-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.suggest {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: none;
+  max-height: 170px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  background: #0a0205;
+  border: 2px solid var(--c-red);
+  box-shadow: 3px 3px 0 var(--c-red-deep);
+}
+
+.suggest.open {
+  display: block;
+}
+
+.suggest li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 3px 6px;
+  cursor: pointer;
+}
+
+.suggest li + li {
+  border-top: 1px solid rgba(138, 15, 34, 0.45);
+}
+
+.s-title {
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--c-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.s-meta {
+  font-family: var(--font-pixel);
+  font-size: 5px;
+  line-height: 1.4;
+  color: var(--c-muted);
+}
+
+.s-meta b {
+  font-weight: normal;
+  color: var(--c-red);
+}
+
+.suggest li:hover {
+  background: var(--c-red);
+}
+
+.suggest li:hover .s-title,
+.suggest li:hover .s-meta,
+.suggest li:hover .s-meta b {
+  color: var(--c-black);
+}
+
+/* ---------- list ---------- */
+
+.items {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+  border-top: 2px dashed var(--c-red-dim);
+}
+
+.am > .items {
+  flex-shrink: 1;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(138, 15, 34, 0.45);
+}
+
+.entry-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.e-title {
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--c-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.e-meta {
+  overflow: hidden;
+  font-family: var(--font-pixel);
+  font-size: 5px;
+  line-height: 1.4;
+  color: var(--c-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.entry.done .e-title {
+  color: var(--c-muted);
+}
+
+.entry .w-btn {
+  flex: none;
+  min-height: 20px;
+  padding: 3px 5px;
+  font-size: 6px;
+}
+
+.entry .remove {
+  min-width: 20px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 16px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: auto;
+  text-align: center;
+}
+
+.credit {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 5px;
+  text-align: center;
+  color: var(--c-red-dim);
+}
+
+@media (max-height: 300px) {
+  .am {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+}

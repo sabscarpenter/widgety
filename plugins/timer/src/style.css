@@ -28,6 +28,11 @@
   text-shadow: 3px 3px 0 var(--c-red), 6px 6px 0 var(--c-red-deep);
 }
 
+/* H:MM:SS has more digits: a smaller font so it stays on one line */
+.display.long {
+  font-size: clamp(20px, 10vw, 40px);
+}
+
 .state {
   text-align: center;
 }
@@ -65,7 +70,7 @@
 }
 
 .custom .w-input {
-  width: 64px;
+  width: 52px;
 }
 
 /* voice selector + test button: same height, on the same line */
@@ -95,7 +100,12 @@
   width: 28px;
   min-height: 0;
   padding: 0;
-  font-size: 10px;
+  line-height: 0; /* the icon is centred exactly, no text line around it */
+}
+
+/* a triangle looks centred when it is a bit to the right of the true centre */
+.voice .w-btn svg {
+  margin-left: 2px;
 }
 
 .voice option,
@@ -126,4 +136,39 @@
 
 @keyframes blink {
   50% { color: var(--c-red); }
+}
+
+/* ---------- short slots: everything stays visible ---------- */
+
+@media (max-height: 300px) {
+  .timer {
+    gap: 5px;
+    padding: 6px 10px;
+  }
+
+  .display {
+    font-size: clamp(22px, 11vw, 40px);
+  }
+
+  .display.long {
+    font-size: clamp(18px, 9vw, 32px);
+  }
+
+  .controls .w-btn {
+    min-height: 24px;
+  }
+
+  .voice select,
+  .voice .w-btn {
+    height: 24px;
+  }
+
+  .voice .w-btn {
+    width: 24px;
+  }
+
+  .custom .w-input {
+    padding-top: 1px;
+    padding-bottom: 1px;
+  }
 }

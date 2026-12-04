@@ -80,6 +80,35 @@
   </div>
 </section>
 
+<!-- password: changed on Keycloak's page (Widgety theme), the app never sees it -->
+@if (store.profile()) {
+  <section class="window-glow px-window-open password-window" aria-labelledby="password-title">
+    <div class="frame">
+    <div class="card">
+      <div class="head">
+        <span class="head-title" id="password-title">PASSWORD</span>
+        <span class="jp">パスワード</span>
+      </div>
+      <p class="text">The new password is chosen on the Widgety login page (it may ask the current one first).</p>
+      <ul class="rules" aria-label="Rules of the new password">
+        @for (rule of rules; track rule.id) {
+          <li>{{ rule.label }}</li>
+        }
+        <li>NOT ONE OF THE LAST 3</li>
+      </ul>
+      <div class="password-actions">
+        @if (passwordResult(); as result) {
+          <p class="status" [class.ok]="result === 'success'" role="status">{{ resultText[result] }}</p>
+        }
+        <button type="button" class="px-btn primary change-password" (click)="changePassword()">
+          <span>CHANGE PASSWORD</span><span class="jp">へんこう</span>
+        </button>
+      </div>
+    </div>
+    </div>
+  </section>
+}
+
 <ng-template #logoutButton>
   <button type="button" class="px-btn logout" (click)="auth.logout()">
     <span>LOGOUT</span><span class="jp">ログアウト</span>

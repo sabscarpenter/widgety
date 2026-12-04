@@ -1,0 +1,279 @@
+.tr {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 8px 10px;
+}
+
+.tr > * {
+  flex-shrink: 0;
+}
+
+.tr > .w-status:empty {
+  display: none;
+}
+
+/* ---------- search form ---------- */
+
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stations {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.station-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: center;
+  gap: 6px;
+}
+
+.field-box {
+  position: relative;
+  min-width: 0;
+}
+
+.field-box .w-input {
+  width: 100%;
+  padding: 2px 6px;
+  font-size: 17px;
+}
+
+/* suggestions under the field */
+.suggest {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: none;
+  max-height: 140px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  background: #0a0205;
+  border: 2px solid var(--c-red);
+  box-shadow: 3px 3px 0 var(--c-red-deep);
+}
+
+.suggest.open {
+  display: block;
+}
+
+.suggest li {
+  padding: 3px 6px;
+  font-size: 16px;
+  color: var(--c-text);
+  cursor: pointer;
+}
+
+.suggest li:hover {
+  color: var(--c-black);
+  background: var(--c-red);
+}
+
+.swap {
+  min-width: 26px;
+  min-height: 44px;
+  font-family: var(--font-mono);
+  font-size: 18px;
+}
+
+.when {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 5px;
+}
+
+.when .w-input {
+  min-width: 0;
+  padding: 1px 4px;
+  font-size: 16px;
+  color-scheme: dark;
+}
+
+.when .w-btn {
+  min-height: 24px;
+  padding: 4px 8px;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.filters .w-btn {
+  min-height: 20px;
+  padding: 3px 4px;
+  font-size: 6px;
+}
+
+/* ---------- results ---------- */
+
+.results {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 2px dashed var(--c-red-dim);
+  padding-top: 4px;
+}
+
+.tr > .results {
+  flex-shrink: 1;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: auto;
+}
+
+.trips {
+  margin: 0;
+  padding: 0 4px 0 0;
+  list-style: none;
+}
+
+.day {
+  padding: 4px 0 2px;
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  color: var(--c-red);
+}
+
+.trip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(138, 15, 34, 0.45);
+}
+
+.times {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hour {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--c-text);
+}
+
+.hour sup {
+  margin-left: 1px;
+  font-size: 6px;
+  color: var(--c-red-hot);
+}
+
+.arrow {
+  color: var(--c-red);
+}
+
+.duration {
+  margin-left: auto;
+  font-size: 15px;
+  color: var(--c-muted);
+}
+
+.info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  font-family: var(--font-pixel);
+  font-size: 6px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.badge {
+  padding: 2px 3px;
+  color: var(--c-black);
+  background: var(--c-muted);
+}
+
+.badge.frecce { background: var(--c-red); }
+.badge.intercity { background: #ff8fa0; }
+.badge.regional { background: #ffd9de; }
+
+.meta {
+  color: var(--c-muted);
+}
+
+.avail {
+  margin-left: auto;
+  color: var(--c-text);
+}
+
+.trip.sold-out .avail {
+  color: var(--c-red);
+}
+
+.trip.unavailable .avail {
+  color: var(--c-muted);
+}
+
+.trip.sold-out .hour,
+.trip.unavailable .hour {
+  color: var(--c-muted);
+}
+
+.more {
+  align-self: center;
+  min-height: 20px;
+  margin: 4px 0;
+  padding: 3px 8px;
+  font-size: 6px;
+}
+
+.credit {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 5px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--c-red-dim);
+}
+
+@media (max-height: 300px) {
+  .tr {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .search {
+    gap: 3px;
+  }
+
+  .swap {
+    min-height: 40px;
+  }
+}

@@ -1,0 +1,77 @@
+@use '../admin-windows';
+
+/* ---------- proposals ---------- */
+
+.row {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(5, 1, 3, 0.6);
+  border: 2px solid var(--c-red-dim);
+}
+
+.row-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tag {
+  [data-status='released'] & { background: var(--c-text); }
+  [data-status='closed'] & { background: var(--c-muted); }
+}
+
+.row-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-votes {
+  flex: none;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: var(--c-muted);
+}
+
+.row-desc {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.released {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: var(--c-text);
+}
+
+.row-actions,
+.release {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.release .input {
+  flex: 1 1 160px;
+  width: auto;
+  padding: 3px 6px;
+  font-size: 18px;
+}
+
+.edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

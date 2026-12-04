@@ -14,7 +14,7 @@ describe('Minesweeper rules', () => {
   it('never puts a mine on the first click or around it', () => {
     for (let run = 0; run < 30; run++) {
       const s = reveal(newGame('hard'), 50, 1000);
-      expect(s.mines).toHaveLength(28);
+      expect(s.mines).toHaveLength(26);
       expect(s.mines).not.toContain(50);
       for (const n of neighbors(s, 50)) expect(s.mines).not.toContain(n);
       expect(s.phase === 'playing' || s.phase === 'won').toBe(true);

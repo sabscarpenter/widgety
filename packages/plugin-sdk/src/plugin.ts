@@ -1,4 +1,4 @@
-import type { JsonValue } from './protocol';
+import type { JsonValue, NetRequest, NetResponse } from './protocol';
 
 /** Data of the plugin for the current user, saved by the core. Each plugin sees only its own. */
 export interface PluginStorage {
@@ -10,10 +10,19 @@ export interface PluginStorage {
   keys(): Promise<string[]>;
 }
 
+/**
+ * Internet access through the core, only towards the hosts declared in plugin.json
+ * ("permissions": { "hosts": ["example.com"] }). Any other host is refused.
+ */
+export interface PluginNet {
+  fetch(url: string, init?: Omit<NetRequest, 'url'>): Promise<NetResponse>;
+}
+
 /** What the core gives to the plugin when it is mounted. */
 export interface PluginContext {
   readonly pluginId: string;
   readonly storage: PluginStorage;
+  readonly net: PluginNet;
 }
 
 /**

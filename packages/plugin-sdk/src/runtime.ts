@@ -1,4 +1,4 @@
-import { createRpcClient, createStorage } from './client';
+import { createNet, createRpcClient, createStorage } from './client';
 import type { PluginContext, WidgetyPlugin } from './plugin';
 import {
   CONTRACT_VERSION,
@@ -58,7 +58,7 @@ export function startPlugin(plugin: WidgetyPlugin, env: RuntimeEnvironment = bro
       return;
     }
     const rpc = createRpcClient(port);
-    const ctx: PluginContext = { pluginId: context.pluginId, storage: createStorage(rpc.call) };
+    const ctx: PluginContext = { pluginId: context.pluginId, storage: createStorage(rpc.call), net: createNet(rpc.call) };
     const connected = port;
     Promise.resolve()
       .then(() => plugin.mount(env.root, ctx))

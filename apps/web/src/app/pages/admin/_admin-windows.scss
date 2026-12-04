@@ -1,0 +1,264 @@
+// Windows shared by the sections of the admin panel (USERS, ROADMAP): the same pixel window
+// as the store, a form window on the left and a list window that is as tall as the screen
+// allows, whose list scrolls inside.
+@use '../../shared/styles/pixel' as *;
+
+:host {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  min-height: 0;
+}
+
+.window-glow {
+  display: block;
+  @include pixel-glow;
+}
+
+.frame {
+  @include pixel-frame;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  @include pixel-body;
+}
+
+// left: the form, never taller than the space (it scrolls inside on small screens)
+.side {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 340px;
+  max-height: 100%;
+
+  .frame {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .card {
+    gap: 12px;
+    min-height: 0;
+    overflow-y: auto;
+    container-type: inline-size;
+  }
+
+  // the submit button: one line; in a narrow window the Japanese goes, the label stays whole
+  .px-btn {
+    flex: none;
+    white-space: nowrap;
+
+    > span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  @container (max-width: 225px) {
+    .px-btn .jp {
+      display: none;
+    }
+  }
+}
+
+// right: the list, down to the bottom of the sidebar; only the list scrolls
+.fill {
+  display: flex;
+  flex: 1 1 360px;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+  max-width: 600px;
+
+  .frame {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .card {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 6px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.jp {
+  font-family: var(--font-jp);
+  font-size: 11px;
+  color: #b3263d;
+}
+
+.muted {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: var(--c-muted);
+}
+
+.status {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1.5;
+  color: var(--c-muted);
+
+  &.error { color: var(--c-red-hot); }
+  &.ok { color: var(--c-text); }
+}
+
+.retry {
+  max-width: 160px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.head-title {
+  @include section-title;
+}
+
+.head-count {
+  margin-left: auto;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: var(--c-muted);
+}
+
+/* ---------- form fields ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--c-red);
+}
+
+.left {
+  color: var(--c-muted);
+}
+
+.input {
+  width: 100%;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 1.1;
+  color: var(--c-text);
+  background: var(--c-black);
+  border: 2px solid var(--c-red-dim);
+  border-radius: 0;
+  resize: vertical;
+  color-scheme: dark;
+
+  &::placeholder {
+    color: var(--c-red-dim);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--c-red);
+    box-shadow: 3px 3px 0 var(--c-red-deep);
+  }
+}
+
+.px-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  transform: none;
+}
+
+.tag {
+  flex: none;
+  padding: 3px 5px;
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  color: var(--c-black);
+  background: var(--c-red);
+}
+
+// small pixel buttons for the actions of a row
+.mini {
+  padding: 5px 8px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: var(--c-text);
+  background: transparent;
+  border: 2px solid var(--c-red-dim);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    border-color: var(--c-red);
+    background: rgba(255, 31, 61, 0.12);
+  }
+
+  &.primary,
+  &.on {
+    color: var(--c-black);
+    background: var(--c-red);
+    border-color: var(--c-red-hot);
+
+    &:hover,
+    &:focus-visible { background: var(--c-red-hot); }
+  }
+
+  &.danger {
+    margin-left: auto;
+    color: var(--c-red-hot);
+  }
+
+  &.danger.confirm {
+    color: var(--c-black);
+    background: var(--c-red-hot);
+    border-color: var(--c-red-hot);
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.5;
+  }
+}
+
+// Phones / narrow windows: one window under the other, the page scrolls
+@media (max-width: 900px) {
+  :host {
+    flex-wrap: wrap;
+  }
+
+  .side,
+  .fill {
+    align-self: auto;
+    max-width: none;
+    max-height: none;
+  }
+}

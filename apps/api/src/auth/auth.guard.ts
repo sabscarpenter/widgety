@@ -24,6 +24,7 @@ interface AuthRequest {
  * - `@Roles('admin')` -> serve anche il ruolo, altrimenti 403.
  *
  * Al primo accesso l'utente viene creato nella tabella "users" (just-in-time provisioning).
+ * Gli utenti sospesi da un amministratore ricevono 403 su tutto ciò che richiede il login.
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -52,7 +53,9 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException('Invalid or expired token');
     }
 
-    await this.users.ensureExists(request.user);
+    // Un utente sospeso dal pannello admin non può più fare niente, anche con un token ancora valido
+    const { suspended } = await this.users.ensureExists(request.user);
+    if (suspended) throw new ForbiddenException('Account suspended');
 
     if (roles.length > 0 && !roles.some((role) => request.user?.roles.includes(role))) {
       throw new ForbiddenException('Insufficient role');

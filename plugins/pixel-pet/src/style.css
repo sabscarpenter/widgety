@@ -1,0 +1,623 @@
+.pp {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 8px 10px;
+  overflow-y: auto;
+}
+
+.pp > * {
+  flex-shrink: 0;
+}
+
+.pp > .w-status:empty {
+  display: none;
+}
+
+/* ---------- top: name, age, new pet ---------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.name {
+  overflow: hidden;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--c-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 2px 2px 0 var(--c-red-deep);
+}
+
+.age {
+  margin-left: auto;
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+
+.top .new {
+  min-height: 18px;
+  padding: 3px 5px;
+  font-size: 6px;
+}
+
+/* ---------- habitat ---------- */
+
+.habitat {
+  --px: 3px; /* size of one pixel of the pet */
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 84px;
+  overflow: hidden;
+  border: 2px solid var(--c-red-dim);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.6);
+}
+
+.pp > .habitat {
+  flex-shrink: 1;
+}
+
+.ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16%;
+}
+
+/* aquarium: water, sand, swaying seaweed and bubbles; dirty water gets murky */
+.habitat.fish {
+  background: linear-gradient(#4a0c1e, #14040a);
+}
+
+.habitat.fish::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: rgba(70, 45, 20, var(--murk, 0));
+}
+
+.habitat.fish .ground {
+  background: repeating-linear-gradient(90deg, #7a3a42 0 4px, #5a2a30 4px 8px);
+  box-shadow: inset 0 3px 0 #9a5058;
+}
+
+.weed {
+  position: absolute;
+  bottom: 12%;
+  width: 6px;
+  background: repeating-linear-gradient(to top, #8a0f22 0 6px, #b3263d 6px 12px);
+  transform-origin: bottom;
+  animation: sway 2.4s steps(4) infinite alternate;
+}
+
+.weed.w1 { left: 10%; height: 46%; }
+.weed.w2 { left: 16%; height: 30%; animation-delay: -1s; }
+.weed.w3 { right: 12%; height: 56%; animation-delay: -1.7s; }
+
+@keyframes sway {
+  from { transform: skewX(-9deg); }
+  to { transform: skewX(9deg); }
+}
+
+.bubble {
+  position: absolute;
+  bottom: 14%;
+  width: 5px;
+  height: 5px;
+  border: 1px solid #ffb3c0;
+  border-radius: 50%;
+  opacity: 0;
+  animation: rise 4s steps(16) infinite;
+}
+
+.bubble.b1 { left: 14%; }
+.bubble.b2 { left: 15%; animation-delay: -1.3s; }
+.bubble.b3 { right: 15%; animation-delay: -2.2s; }
+.bubble.b4 { right: 13%; animation-delay: -3.1s; }
+
+@keyframes rise {
+  0% { transform: translate(0, 0); opacity: 0.9; }
+  50% { transform: translate(3px, -40px); }
+  100% { transform: translate(-2px, -80px); opacity: 0; }
+}
+
+/* meadow: sky, sun or moon, grass and flowers */
+.habitat.bunny {
+  background: linear-gradient(#1a0410, #5c0a1d 85%);
+}
+
+.habitat.bunny .ground {
+  height: 22%;
+  background: repeating-linear-gradient(90deg, #3d0610 0 4px, #4d0a18 4px 8px);
+  border-top: 3px dashed #8a0f22;
+}
+
+.sky-light {
+  position: absolute;
+  top: 10%;
+  right: 10%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.sky-light.sun {
+  background: #ff4d64;
+  box-shadow: 0 0 14px rgba(255, 77, 100, 0.8);
+}
+
+.sky-light.moon {
+  background: transparent;
+  box-shadow: 5px -3px 0 0 #ffe8ec;
+}
+
+.flower {
+  position: absolute;
+  bottom: 18%;
+  width: 4px;
+  height: 4px;
+  background: #ffb3c0;
+  box-shadow: 0 4px 0 #8a0f22;
+}
+
+.flower.f1 { left: 8%; }
+.flower.f2 { left: 30%; background: #ffe8ec; }
+.flower.f3 { left: 72%; }
+.flower.f4 { left: 86%; background: #ffe8ec; }
+.flower.f5 { left: 52%; bottom: 10%; }
+
+/* nest: fence, hay and a nest of straw */
+.habitat.chick {
+  background: linear-gradient(#2a0a12, #12030a);
+}
+
+.fence {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22%;
+  height: 22px;
+  background:
+    linear-gradient(#5a2a30, #5a2a30) 0 5px / 100% 3px no-repeat,
+    linear-gradient(#5a2a30, #5a2a30) 0 14px / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, #6b3a3a 0 4px, transparent 4px 26px);
+}
+
+.habitat.chick .ground {
+  height: 22%;
+  background: repeating-linear-gradient(100deg, #6b3a22 0 3px, #7d4a2a 3px 6px);
+}
+
+.nest {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  width: 64px;
+  height: 16px;
+  border-radius: 50%;
+  background: repeating-linear-gradient(80deg, #8a5a30 0 3px, #6b3a22 3px 6px);
+  box-shadow: inset 0 3px 0 #a87040;
+  transform: translateX(-50%);
+}
+
+/* dirt specks: appear when the home gets dirty */
+.dirt {
+  position: absolute;
+  z-index: 2;
+  display: none;
+  width: 5px;
+  height: 4px;
+  background: #3a1a10;
+  box-shadow: 2px -2px 0 -1px #5a2a18;
+}
+
+.dirt.show {
+  display: block;
+}
+
+/* night: everything darker, the pet sleeps */
+.habitat.night::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: rgba(5, 1, 20, 0.45);
+}
+
+/* ---------- the pet ---------- */
+
+.pet {
+  position: absolute;
+  z-index: 5;
+}
+
+.sprite {
+  display: block;
+  width: calc(var(--w) * var(--px));
+  height: calc(var(--h) * var(--px));
+}
+
+.sprite svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.5));
+}
+
+.mover {
+  display: block;
+}
+
+/* the fish swims from side to side, turning around */
+.pet.fish {
+  bottom: 36%;
+  animation: swim 10s steps(40) infinite;
+}
+
+.pet.fish .mover {
+  animation: face 10s steps(1) infinite;
+}
+
+.pet.fish .sprite {
+  animation: bob 1.2s steps(2) infinite;
+}
+
+@keyframes swim {
+  0%, 100% { left: 8%; }
+  50% { left: 62%; }
+}
+
+@keyframes face {
+  0% { transform: scaleX(-1); } /* the art looks left: going right it turns */
+  50% { transform: scaleX(1); }
+}
+
+@keyframes bob {
+  50% { transform: translateY(-2px); }
+}
+
+/* the bunny hops around the meadow */
+.pet.bunny {
+  bottom: 18%;
+  animation: wander 14s steps(56) infinite;
+}
+
+.pet.bunny .mover {
+  animation: hop 0.7s steps(3) infinite;
+}
+
+@keyframes wander {
+  0%, 100% { left: 18%; }
+  50% { left: 58%; }
+}
+
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+/* the chick stays in its nest and pecks */
+.pet.chick {
+  bottom: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.pet.chick .mover {
+  transform-origin: bottom center;
+  animation: peck 2.2s steps(1) infinite;
+}
+
+@keyframes peck {
+  0%, 80%, 100% { transform: rotate(0); }
+  85%, 92% { transform: rotate(14deg); }
+}
+
+/* sleeping: no moving around, only slow breathing */
+.pet.asleep,
+.pet.asleep .mover,
+.pet.asleep .sprite {
+  animation: none;
+}
+
+.pet.fish.asleep { left: 35%; bottom: 20%; }
+.pet.bunny.asleep { left: 40%; }
+
+.pet.asleep .sprite {
+  animation: breathe 2.4s steps(2) infinite;
+}
+
+@keyframes breathe {
+  50% { transform: scale(1.04, 0.96); }
+}
+
+/* mood: sad and sick pets lose their colours */
+.pet[data-mood='sad'] svg {
+  filter: saturate(0.6) brightness(0.85) drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.5));
+}
+
+.pet[data-mood='sick'] svg {
+  filter: grayscale(0.7) brightness(0.8) drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.5));
+}
+
+/* thought bubble: what it needs (or Z z z at night) */
+.bubble-text {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  display: none;
+  padding: 3px 4px;
+  font-family: var(--font-pixel);
+  font-size: 5px;
+  line-height: 1;
+  color: var(--c-black);
+  white-space: nowrap;
+  background: #ffe8ec;
+  box-shadow: 2px 2px 0 var(--c-red-deep);
+  transform: translateX(-50%);
+}
+
+.bubble-text.show {
+  display: block;
+  animation: float 1.6s steps(2) infinite;
+}
+
+@keyframes float {
+  50% { transform: translate(-50%, -2px); }
+}
+
+/* ---------- action effects ---------- */
+
+/* FEED: food falls, the pet chomps */
+.food {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  background: #ffd9a0;
+  box-shadow: 1px 1px 0 #8a5a30;
+  opacity: 0;
+  animation: fall 0.7s steps(7) both;
+}
+
+.food.f1 { margin-left: -8px; }
+.food.f2 { animation-delay: 0.15s; }
+.food.f3 { margin-left: 6px; animation-delay: 0.3s; }
+
+@keyframes fall {
+  0% { transform: translateY(0); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(44px); opacity: 0; }
+}
+
+.sprite.chomp {
+  animation: chomp 0.24s steps(2) 0.5s 4;
+}
+
+@keyframes chomp {
+  50% { transform: scale(1.1, 0.9); }
+}
+
+/* PLAY: the pet jumps and hearts float up */
+.sprite.jump {
+  animation: jump 0.5s steps(4) 2;
+}
+
+@keyframes jump {
+  50% { transform: translateY(-14px) rotate(-8deg); }
+}
+
+.heart {
+  position: absolute;
+  bottom: 70%;
+  left: 50%;
+  width: 8px;
+  height: 7px;
+  background: var(--c-red-hot);
+  clip-path: polygon(0 25%, 25% 0, 50% 25%, 75% 0, 100% 25%, 100% 50%, 50% 100%, 0 50%);
+  opacity: 0;
+  animation: love 1.2s steps(8) both;
+}
+
+.heart.h1 { margin-left: -12px; }
+.heart.h2 { animation-delay: 0.2s; }
+.heart.h3 { margin-left: 8px; animation-delay: 0.4s; }
+
+@keyframes love {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-28px); opacity: 0; }
+}
+
+/* CLEAN: a wave sweeps the home, sparkles */
+.wash-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 6;
+  height: 10px;
+  background: linear-gradient(transparent, rgba(255, 232, 236, 0.55), transparent);
+  animation: sweep 0.6s steps(8) both;
+}
+
+@keyframes sweep {
+  from { transform: translateY(-10px); }
+  to { transform: translateY(160px); opacity: 0; }
+}
+
+.sparkle {
+  position: absolute;
+  z-index: 6;
+  width: 6px;
+  height: 6px;
+  background: #ffe8ec;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: twinkle 0.8s steps(4) both;
+}
+
+.sparkle.s1 { left: 15%; top: 30%; }
+.sparkle.s2 { left: 45%; top: 15%; animation-delay: 0.15s; }
+.sparkle.s3 { left: 75%; top: 40%; animation-delay: 0.3s; }
+.sparkle.s4 { left: 30%; top: 65%; animation-delay: 0.45s; }
+.sparkle.s5 { left: 65%; top: 70%; animation-delay: 0.2s; }
+
+@keyframes twinkle {
+  0%, 100% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.4); opacity: 1; }
+}
+
+/* ---------- needs ---------- */
+
+.needs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+}
+
+.need {
+  display: grid;
+  grid-template-columns: 44px 1fr; /* room for the longest label, CLEAN */
+  align-items: center;
+  gap: 6px;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+  height: 7px;
+}
+
+.bar i {
+  background: var(--c-red-deep);
+}
+
+.bar i.on {
+  background: var(--c-red);
+  box-shadow: 0 0 4px rgba(255, 31, 61, 0.6);
+}
+
+.bar.low i.on {
+  animation: low 0.8s steps(1) infinite;
+}
+
+@keyframes low {
+  50% { background: #ffd9de; }
+}
+
+.mood {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: var(--c-text);
+}
+
+/* ---------- actions ---------- */
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.actions .w-btn {
+  min-height: 26px;
+  font-size: 7px;
+}
+
+/* ---------- choose a pet ---------- */
+
+.choose-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+
+.choices {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: center;
+  gap: 6px;
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px;
+  font: inherit;
+  color: inherit;
+  background: rgba(5, 1, 3, 0.5);
+  border: 2px solid var(--c-red-dim);
+  cursor: pointer;
+}
+
+.choice.selected {
+  border-color: var(--c-text);
+  box-shadow: 0 0 10px rgba(255, 77, 100, 0.6);
+}
+
+.choice:focus-visible {
+  outline: none;
+  border-color: var(--c-red-hot);
+}
+
+.mini.habitat {
+  --px: 2px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+  padding-bottom: 8px;
+  border-width: 1px;
+}
+
+.mini .sprite {
+  position: relative;
+  z-index: 1;
+}
+
+.adopt {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+
+/* ---------- bigger slots: a bigger pet ---------- */
+
+@media (min-height: 331px) {
+  .habitat {
+    --px: 4px;
+  }
+
+  .mini.habitat {
+    --px: 3px;
+    min-height: 70px;
+  }
+}
+
+@media (max-height: 300px) {
+  .pp {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .actions .w-btn {
+    min-height: 22px;
+  }
+}

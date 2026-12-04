@@ -12,7 +12,8 @@ export interface CatalogPlugin {
   icon: string | null;
   /** Bundle loaded by the core, relative to the plugin server. */
   entryUrl: string;
-  rating: { average: number | null; count: number };
+  /** mine: the stars given by the current user (null for guests or if not rated). */
+  rating: { average: number | null; count: number; mine: number | null };
   installs: number;
   /** Installed by the current user (always false for guests). */
   installed: boolean;
@@ -27,6 +28,7 @@ interface CatalogRow {
   entry_url: string;
   rating_avg: number | null;
   rating_count: number;
+  my_rating: number | null;
   installs: number;
   installed: boolean;
 }
@@ -42,6 +44,7 @@ export class CatalogService {
       `SELECT p.id, p.name, p.description, p.version, p.icon, p.entry_url,
               r.avg::float8                         AS rating_avg,
               COALESCE(r.count, 0)::int             AS rating_count,
+              (SELECT stars FROM ratings mr WHERE mr.plugin_id = p.id AND mr.user_id = $1)::int AS my_rating,
               COALESCE(i.count, 0)::int             AS installs,
               EXISTS (SELECT 1 FROM installations mine
                       WHERE mine.plugin_id = p.id AND mine.user_id = $1) AS installed
@@ -61,7 +64,7 @@ export class CatalogService {
       version: r.version,
       icon: r.icon,
       entryUrl: r.entry_url,
-      rating: { average: r.rating_avg === null ? null : Math.round(r.rating_avg * 10) / 10, count: r.rating_count },
+      rating: { average: r.rating_avg === null ? null : Math.round(r.rating_avg * 10) / 10, count: r.rating_count, mine: r.my_rating },
       installs: r.installs,
       installed: r.installed,
     }));

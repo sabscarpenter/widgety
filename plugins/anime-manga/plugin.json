@@ -1,0 +1,14 @@
+{
+  "id": "anime-manga",
+  "name": "Anime & Manga",
+  "version": "1.0.0",
+  "description": "Your anime and manga lists: search the AniList database, add what you want to watch or read, then mark it as watched or read. Two lists for each, always with you on the dashboard. Data: AniList (anilist.co).",
+  "contractVersion": 1,
+  "entry": "index.js",
+  "icon": "icon.svg",
+  "permissions": {
+    "hosts": [
+      "graphql.anilist.co"
+    ]
+  }
+}

@@ -564,7 +564,75 @@ input[type="checkbox"]:focus-visible {
     cursor: pointer;
 }
 
+/* ======================= rules of the password ======================= */
+
+/* one chip per rule, lit (red) when the password follows it */
+.wg-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wg-rules li {
+    padding: 4px 6px;
+    font-family: var(--font-pixel);
+    font-size: 7px;
+    line-height: 1.2;
+    color: var(--c-red-dim);
+    border: 1px solid var(--c-red-dim);
+}
+
+.wg-rules li.wg-rule-ok {
+    color: var(--c-black);
+    background: var(--c-red);
+    border-color: var(--c-red);
+}
+
+.wg-rules li.wg-rule-note {
+    color: var(--c-muted);
+    border-style: dashed;
+}
+
+/* ======================= login locked (LoginLockNotice.tsx) ======================= */
+
+.wg-lock {
+    line-height: 1.3;
+}
+
+.wg-lock-title {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    line-height: 1.6;
+    color: var(--c-red-hot);
+}
+
+.wg-lock-time {
+    display: block;
+    color: var(--c-text);
+}
+
+.wg-lock-left {
+    color: var(--c-red-hot);
+}
+
+/* while locked, the generic "invalid username or password" under the field would mislead */
+.wg-locked #input-error {
+    display: none;
+}
+
 /* ======================= buttons ======================= */
+
+/* SUBMIT and, when the change comes from the app, CANCEL under it */
+#kc-form-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
 
 .kcButtonClass {
     display: block;

@@ -13,12 +13,22 @@
   "accessTokenLifespan": 300,
   "ssoSessionIdleTimeout": 1800,
   "ssoSessionMaxLifespan": 36000,
-  "passwordPolicy": "length(4)",
+  "passwordPolicy": "length(8) and maxLength(64) and upperCase(1) and lowerCase(1) and digits(1) and specialChars(1) and notContainsUsername and passwordHistory(3)",
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "bruteForceStrategy": "LINEAR",
+  "failureFactor": 3,
+  "waitIncrementSeconds": 900,
+  "maxFailureWaitSeconds": 86400,
+  "maxDeltaTimeSeconds": 86400,
+  "quickLoginCheckMilliSeconds": 1000,
+  "minimumQuickLoginWaitSeconds": 60,
   "loginTheme": "widgety",
   "roles": {
     "realm": [
       { "name": "user", "description": "Utente registrato: dashboard, installazione plugin, rating, voti" },
       { "name": "admin", "description": "Amministratore: catalogo plugin, roadmap, moderazione, utenti" },
+      { "name": "main-admin", "description": "Amministratore principale (precaricato): non può essere sospeso né eliminato; solo lui sospende o elimina gli altri admin" },
       { "name": "offline_access", "description": "${role_offline-access}" },
       { "name": "uma_authorization", "description": "${role_uma_authorization}" },
       {
@@ -54,24 +64,40 @@
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "http://localhost:4200/*##http://localhost/*"
       }
+    },
+    {
+      "clientId": "widgety-api",
+      "name": "Widgety API (gestione utenti dal pannello admin)",
+      "description": "Client riservato dell'API: con il suo service account crea, sospende ed elimina gli utenti (Admin REST API)",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "widgety-api-dev-secret",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
     }
   ],
   "users": [
     {
       "username": "admin",
-      "email": "admin@widgety.local",
       "enabled": true,
-      "emailVerified": true,
-      "credentials": [{ "type": "password", "value": "1234", "temporary": false }],
-      "realmRoles": ["default-roles-widgety", "admin"]
+      "credentials": [{ "type": "password", "temporary": false, "secretData": "{\"value\":\"esonvu+Gx4VdaEu7XL2vBL66ETjQR1V565nxPhzPQb69Fo4ucwAFmVddfr6YflZEvnm4QsVqO9ljNNywWQj9bw==\",\"salt\":\"Lg1d3Fn53Cy0NgMj8ZrGBA==\",\"additionalParameters\":{}}", "credentialData": "{\"hashIterations\":210000,\"algorithm\":\"pbkdf2-sha512\",\"additionalParameters\":{}}" }],
+      "realmRoles": ["default-roles-widgety", "admin", "main-admin"]
     },
     {
       "username": "mentaldora",
-      "email": "mentaldora@widgety.local",
       "enabled": true,
-      "emailVerified": true,
-      "credentials": [{ "type": "password", "value": "1234", "temporary": false }],
+      "credentials": [{ "type": "password", "temporary": false, "secretData": "{\"value\":\"ajfkUAIlfv5sw8s4Qhac10IeRq31q4Tcdyq/3WklABaJMb+xSueHe+8OP6pRBsHvHG9RqxSP26Bive8KPZH2TQ==\",\"salt\":\"i2f2l18NwkQayt3ZxhNlBw==\",\"additionalParameters\":{}}", "credentialData": "{\"hashIterations\":210000,\"algorithm\":\"pbkdf2-sha512\",\"additionalParameters\":{}}" }],
       "realmRoles": ["default-roles-widgety"]
+    },
+    {
+      "username": "service-account-widgety-api",
+      "enabled": true,
+      "serviceAccountClientId": "widgety-api",
+      "clientRoles": { "realm-management": ["view-users", "query-users", "manage-users", "view-realm"] }
     }
   ],
   "components": {

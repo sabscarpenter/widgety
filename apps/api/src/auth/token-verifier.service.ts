@@ -4,7 +4,6 @@ import type { AuthUser } from './auth-user.js';
 
 interface KeycloakClaims extends JWTPayload {
   preferred_username?: string;
-  email?: string;
   azp?: string;
   realm_access?: { roles?: string[] };
 }
@@ -37,7 +36,6 @@ export class TokenVerifier {
     return {
       id: payload.sub,
       username: payload.preferred_username ?? payload.sub,
-      email: payload.email,
       roles: payload.realm_access?.roles ?? [],
     };
   }

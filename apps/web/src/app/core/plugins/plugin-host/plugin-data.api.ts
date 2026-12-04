@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import type { JsonValue } from '@widgety/plugin-sdk/protocol';
+import type { JsonValue, NetRequest, NetResponse } from '@widgety/plugin-sdk/protocol';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { APP_CONFIG } from '../../config';
 import type { PluginStorageBackend } from './plugin-bridge';
@@ -30,6 +30,11 @@ export class PluginDataApi implements PluginStorageBackend {
   async delete(pluginId: string, key: string): Promise<void> {
     await call(this.http.delete<void>(this.url(pluginId, key)));
   }
+
+  /** The API makes the request for the plugin, only towards its allowed hosts. */
+  fetch(pluginId: string, request: NetRequest): Promise<NetResponse> {
+    return call(this.http.post<NetResponse>(`${APP_CONFIG.apiUrl}/me/plugins/${encodeURIComponent(pluginId)}/net`, request));
+  }
 }
 
 /** Turns HTTP errors into short messages for the plugin (it never sees the HTTP details). */
@@ -41,9 +46,12 @@ async function call<T>(request: Observable<T>): Promise<T> {
     const message =
       status === 0 ? 'Server not reachable'
       : status === 401 ? 'Login required'
-      : status === 403 ? 'Plugin not installed'
+      : status === 403 ? 'Not allowed for this plugin'
       : status === 413 ? 'Value too big'
-      : 'Storage error';
+      : status === 429 ? 'Too many requests, wait a minute'
+      : status === 502 ? 'The remote server is not reachable'
+      : status === 504 ? 'The remote server is too slow'
+      : 'Request failed';
     throw new Error(message);
   }
 }

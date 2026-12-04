@@ -1,19 +1,24 @@
 import {
+  MAX_NET_BODY_BYTES,
   MAX_VALUE_BYTES,
   isPluginToCoreMessage,
   isStorageKey,
   jsonByteLength,
   type JsonValue,
+  type NetRequest,
+  type NetResponse,
   type RequestMessage,
   type ResponseMessage,
 } from '@widgety/plugin-sdk/protocol';
 
-/** Where the core keeps the plugin data (the API in the app, a fake in tests). */
+/** Where the core keeps the plugin data and makes its requests (the API in the app, a fake in tests). */
 export interface PluginStorageBackend {
   keys(pluginId: string): Promise<string[]>;
   get(pluginId: string, key: string): Promise<JsonValue | null>;
   set(pluginId: string, key: string, value: JsonValue): Promise<void>;
   delete(pluginId: string, key: string): Promise<void>;
+  /** Internet access: the server checks the hosts allowed for the plugin. */
+  fetch(pluginId: string, request: NetRequest): Promise<NetResponse>;
 }
 
 export interface BridgeEvents {
@@ -84,6 +89,7 @@ export class PluginBridge {
   private run(request: RequestMessage): Promise<unknown> {
     const params = request.params as Record<string, unknown>;
     if (request.method === 'storage.keys') return this.backend.keys(this.pluginId);
+    if (request.method === 'net.fetch') return this.backend.fetch(this.pluginId, checkNet(params));
 
     const key = params['key'];
     if (!isStorageKey(key)) throw new Error('Invalid storage key');
@@ -100,4 +106,13 @@ export class PluginBridge {
       }
     }
   }
+}
+
+/** Shape of a net.fetch request (the server checks it again, with the allowed hosts). */
+function checkNet(params: Record<string, unknown>): NetRequest {
+  const { url, method = 'GET', body } = params;
+  if (typeof url !== 'string' || !url.startsWith('https://')) throw new Error('Only https:// addresses can be used');
+  if (method !== 'GET' && method !== 'POST') throw new Error('Only GET or POST');
+  if (body !== undefined && (method !== 'POST' || jsonByteLength(body) > MAX_NET_BODY_BYTES)) throw new Error('Invalid request body');
+  return body === undefined ? { url, method } : { url, method, body: body as JsonValue };
 }

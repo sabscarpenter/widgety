@@ -22,7 +22,18 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             wgBackToApp: "BACK TO WIDGETY",
             wgHaveAccount: "ALREADY HAVE AN ACCOUNT?",
             wgLoginSubtitle: "Log in to install plugins, rate them and vote on the roadmap.",
-            wgRegisterSubtitle: "Create your account and build your own dashboard."
+            wgRegisterSubtitle: "Create your account and build your own dashboard.",
+            // shown for a wrong password AND for a locked login (Keycloak does not tell which):
+            // so whoever is locked out knows why the right password does not work
+            invalidUserMessage:
+                "Invalid username or password. After 3 wrong passwords the login is locked for 15 minutes, longer if it goes on.",
+            // the login is locked: LoginLockNotice.tsx
+            wgLockedTitle: "LOGIN LOCKED: TOO MANY WRONG PASSWORDS",
+            wgLockedUntil: "You can try again at {0}",
+            wgLockedText: "Until then the login is refused, even with the right password.",
+            wgLockedOver: "The lock is over: you can try again now.",
+            updatePasswordTitle: "NEW PASSWORD",
+            logoutOtherSessions: "Log out from the other devices"
         }
     })
     .build();

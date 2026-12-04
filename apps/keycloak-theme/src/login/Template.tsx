@@ -6,6 +6,7 @@ import { useInitialize } from "keycloakify/login/Template.useInitialize";
 import { useSetClassName } from "keycloakify/tools/useSetClassName";
 import type { I18n } from "./i18n";
 import type { KcContext } from "./KcContext";
+import { LoginLockNotice, useLoginLock } from "./LoginLockNotice";
 import { RetroBackground } from "./RetroBackground";
 
 /** Japanese subtitle shown under the title of each page. */
@@ -55,6 +56,8 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
     useSetClassName({ qualifiedName: "body", className: bodyClassName ?? kcClsx("kcBodyClass") });
 
     const { isReadyToRender } = useInitialize({ kcContext, doUseDefaultCss });
+    // after a failed login: is the account locked by too many wrong passwords?
+    const lockedUntil = useLoginLock(kcContext);
     if (!isReadyToRender) return null;
 
     const subtitle =
@@ -117,7 +120,9 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                             </nav>
                         )}
 
-                        <div id="kc-content">
+                        <div id="kc-content" className={lockedUntil ? "wg-locked" : undefined}>
+                            {lockedUntil && <LoginLockNotice until={lockedUntil} i18n={i18n} />}
+
                             {/* App-initiated actions should not see warnings about completing the action during login */}
                             {displayMessage && message !== undefined && (message.type !== "warning" || !isAppInitiatedAction) && (
                                 <div className={`wg-alert wg-alert-${message.type} ${kcClsx("kcAlertClass")}`} role="alert">

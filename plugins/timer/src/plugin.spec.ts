@@ -58,6 +58,8 @@ describe('Timer plugin', () => {
     expect(formatTime(25 * 60)).toBe('25:00');
     expect(formatTime(61.2)).toBe('01:02');
     expect(formatTime(-3)).toBe('00:00');
+    expect(formatTime(2 * 3600)).toBe('2:00:00');
+    expect(formatTime(3600 + 5 * 60 + 9)).toBe('1:05:09');
   });
 
   it('starts on 15 minutes by default and counts down', async () => {
@@ -114,16 +116,28 @@ describe('Timer plugin', () => {
     expect(root.querySelector('.speech')).toBeNull(); // no text on screen, only the voice
   });
 
-  it('accepts custom minutes between 1 and 180 only', async () => {
+  it('accepts a custom length in hours and minutes (up to 23 h 59 min)', async () => {
     const { root, display } = await mount();
-    const input = root.querySelector<HTMLInputElement>('input[type=number]')!;
-    const form = root.querySelector('form')!;
-    input.value = '7';
-    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    const hours = root.querySelector<HTMLInputElement>('[aria-label="Custom hours"]')!;
+    const minutes = root.querySelector<HTMLInputElement>('[aria-label="Custom minutes"]')!;
+    const set = () => root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    hours.value = '0';
+    minutes.value = '7';
+    set();
     expect(display()).toBe('07:00');
-    input.value = '500';
-    form.dispatchEvent(new Event('submit', { cancelable: true }));
-    expect(display()).toBe('07:00');
+    hours.value = '2';
+    minutes.value = '0';
+    set();
+    expect(display()).toBe('2:00:00');
+    expect(root.querySelector('.state')?.textContent).toBe('READY · 2 H');
+    hours.value = '1';
+    minutes.value = '75'; // refused: minutes go up to 59
+    set();
+    expect(display()).toBe('2:00:00');
+    hours.value = '0';
+    minutes.value = '0'; // refused: at least 1 minute
+    set();
+    expect(display()).toBe('2:00:00');
   });
 
   it('resumes a timer that kept running while the dashboard was closed', async () => {

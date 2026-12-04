@@ -1,5 +1,6 @@
-import type { PluginStorage } from './plugin';
+import type { PluginNet, PluginStorage } from './plugin';
 import {
+  MAX_NET_BODY_BYTES,
   MAX_VALUE_BYTES,
   isResponseMessage,
   isStorageKey,
@@ -97,5 +98,30 @@ export function createStorage(call: CallFn): PluginStorage {
       await call('storage.delete', { key });
     },
     keys: () => call('storage.keys', {}),
+  };
+}
+
+/** Checks done on the plugin side before a network request is sent to the core. */
+export function checkNetRequest(url: string, method: string, body: JsonValue | undefined): void {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error(`Invalid URL: ${url}`);
+  }
+  if (parsed.protocol !== 'https:') throw new Error('Only https:// addresses can be used');
+  if (method !== 'GET' && method !== 'POST') throw new Error(`Method ${method} not allowed (GET or POST)`);
+  if (body !== undefined && method !== 'POST') throw new Error('A body can be sent only with POST');
+  if (body !== undefined && jsonByteLength(body) > MAX_NET_BODY_BYTES) throw new Error('Request body too big');
+}
+
+/** The `ctx.net` object given to plugins. */
+export function createNet(call: CallFn): PluginNet {
+  return {
+    async fetch(url, init = {}) {
+      const method = init.method ?? 'GET';
+      checkNetRequest(url, method, init.body);
+      return call('net.fetch', init.body === undefined ? { url, method } : { url, method, body: init.body });
+    },
   };
 }

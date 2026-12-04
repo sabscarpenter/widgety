@@ -1,12 +1,23 @@
 @use '../../shared/styles/pixel' as *;
 
+// The page itself never scrolls: it fills the screen down to the bottom of the sidebar
+// (100vh - 48px of padding on top - 24px under the sidebar; the -24px margin takes back the
+// extra bottom padding of <main>). The catalog is as tall as that and scrolls inside.
+:host {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 72px);
+  margin-bottom: -24px;
+}
+
 // Catalog + details side by side, inside the free area (the girl is on the right).
 .store {
   display: flex;
-  flex-wrap: wrap;
+  flex: 1 1 auto;
   align-items: flex-start;
   gap: 28px;
-  width: clamp(540px, var(--free-w), 980px);
+  width: clamp(600px, var(--free-w), 980px);
+  min-height: 0;
   margin-top: 40px;
 }
 
@@ -29,10 +40,26 @@
 
 // min-width: 0 lets the windows shrink (long texts end with "…") instead of wrapping
 // the details window below the catalog.
+// The catalog fills the height: window -> frame -> card -> list, and only the list scrolls.
 .catalog {
+  display: flex;
   flex: 1 1 300px;
+  flex-direction: column;
+  align-self: stretch;
   min-width: 0;
   max-width: 400px;
+
+  .frame {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .card {
+    flex: 1;
+    min-height: 0;
+  }
 }
 
 // All the details windows share one grid cell: while switching plugin the old window
@@ -40,17 +67,36 @@
 .details-area {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   flex: 1 1 320px;
+  align-self: stretch;
   min-width: 0;
   max-width: 460px;
 }
 
+// never taller than the catalog: on small screens the details scroll inside too
 .details {
   position: relative;
+  display: flex;
+  flex-direction: column;
   grid-area: 1 / 1;
+  align-self: start;
+  min-height: 0;
+  max-height: 100%;
 
   &.px-window-close {
     z-index: 1;
+  }
+
+  .frame {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .card {
+    min-height: 0;
+    overflow-y: auto;
   }
 }
 
@@ -91,10 +137,14 @@
 
 .list {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 10px;
+  min-height: 0;
   margin: 0;
-  padding: 0;
+  // room for the hover shift (3px) and the shadow of the selected item (4px)
+  padding: 0 8px 4px 0;
+  overflow-y: auto;
   list-style: none;
 }
 
@@ -311,6 +361,68 @@
   }
 }
 
+// own rating: 5 star buttons, lit up to the chosen (or hovered) star
+.rate {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.star-btn {
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  .star {
+    width: 18px;
+    height: 18px;
+    transition: transform 80ms steps(2);
+  }
+
+  &.on .star {
+    background: var(--c-red);
+  }
+
+  // while choosing, the lit stars are brighter: it is a preview, not the saved rating
+  &.on.preview .star {
+    background: var(--c-red-hot);
+  }
+
+  &:hover .star,
+  &:focus-visible .star {
+    transform: scale(1.25);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-red-hot);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+}
+
+.clear {
+  padding: 3px 6px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: var(--c-muted);
+  background: transparent;
+  border: 2px solid var(--c-red-dim);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    color: var(--c-text);
+    border-color: var(--c-red);
+  }
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -332,9 +444,22 @@ a.px-btn {
   color: var(--c-muted);
 }
 
+// Phones / narrow windows: the normal page that scrolls, windows one under the other.
 @media (max-width: 900px) {
+  :host {
+    display: block;
+    height: auto;
+    margin-bottom: 0;
+  }
+
   .store {
+    flex-wrap: wrap;
     width: 100%;
+  }
+
+  .catalog,
+  .details-area {
+    align-self: auto;
   }
 
   .catalog,

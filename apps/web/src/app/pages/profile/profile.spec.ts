@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { APP_CONFIG } from '../../core/config';
-import { AuthService } from '../../core/auth/auth.service';
+import { AuthService, type AccountAction } from '../../core/auth/auth.service';
 import { ProfilePage } from './profile';
 
 const API = APP_CONFIG.apiUrl;
@@ -19,21 +19,21 @@ const avatars = [
   { id: 'reika', name: 'REIKA.EXE' },
 ];
 
-async function render() {
+async function render(action: AccountAction | null = null) {
+  const auth = {
+    isLoggedIn: computed(() => true),
+    isAdmin: computed(() => false),
+    user: signal(null),
+    logout: vi.fn(),
+    changePassword: vi.fn(async () => undefined),
+    accountAction: signal<AccountAction | null>(action),
+  };
   TestBed.configureTestingModule({
     imports: [ProfilePage],
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
-      {
-        provide: AuthService,
-        useValue: {
-          isLoggedIn: computed(() => true),
-          isAdmin: computed(() => false),
-          user: signal(null),
-          logout: vi.fn(),
-        },
-      },
+      { provide: AuthService, useValue: auth },
     ],
   });
   const fixture = TestBed.createComponent(ProfilePage);
@@ -42,7 +42,7 @@ async function render() {
   http.expectOne(`${API}/me`).flush(profile);
   http.expectOne(`${API}/avatars`).flush(avatars);
   await fixture.whenStable();
-  return { fixture, http, root: fixture.nativeElement as HTMLElement };
+  return { fixture, http, auth, root: fixture.nativeElement as HTMLElement };
 }
 
 describe('ProfilePage', () => {
@@ -79,5 +79,26 @@ describe('ProfilePage', () => {
     );
     expect(root.querySelector('.bar-title')?.textContent).toContain('REIKA.EXE');
     http.verify();
+  });
+
+  it('has a PASSWORD window: the rules, and the change on the Keycloak page', async () => {
+    const { root, auth } = await render();
+    expect(root.querySelector('#password-title')?.textContent).toBe('PASSWORD');
+    const rules = [...root.querySelectorAll('.rules li')].map((li) => li.textContent?.trim());
+    expect(rules).toEqual(['8-64 CHARACTERS', 'UPPERCASE', 'LOWERCASE', 'DIGIT', 'SYMBOL', 'NOT THE USERNAME', 'NOT ONE OF THE LAST 3']);
+    expect(root.querySelector('.password-window .status')).toBeNull();
+    root.querySelector<HTMLButtonElement>('.change-password')!.click();
+    expect(auth.changePassword).toHaveBeenCalled();
+  });
+
+  it('says the password was changed, back from Keycloak, once', async () => {
+    const { root, auth } = await render({ action: 'UPDATE_PASSWORD', status: 'success' });
+    expect(root.querySelector('.password-window .status')?.textContent).toBe('PASSWORD CHANGED');
+    expect(auth.accountAction()).toBeNull();
+  });
+
+  it('says when the change was cancelled', async () => {
+    const { root } = await render({ action: 'UPDATE_PASSWORD', status: 'cancelled' });
+    expect(root.querySelector('.password-window .status')?.textContent).toBe('PASSWORD NOT CHANGED');
   });
 });

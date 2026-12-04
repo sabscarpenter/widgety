@@ -8,13 +8,15 @@ import "./main.css";
 
 const UserProfileFormFields = lazy(() => import("keycloakify/login/UserProfileFormFields"));
 const Register = lazy(() => import("./pages/Register"));
+const LoginUpdatePassword = lazy(() => import("./pages/LoginUpdatePassword"));
 
 /** Registration asks the password twice. */
 const doMakeUserConfirmPassword = true;
 
 /**
  * Every Keycloak page (login, errors, expired session...) uses Keycloakify's default page
- * with OUR Template and OUR CSS (main.css); the sign-up page is our own (pages/Register.tsx).
+ * with OUR Template and OUR CSS (main.css); the sign-up and the new-password pages are our own
+ * (pages/Register.tsx, pages/LoginUpdatePassword.tsx: they show the rules of the password).
  * Keycloak's own CSS (Patternfly) is turned off with doUseDefaultCss={false}.
  */
 export default function KcPage(props: { kcContext: KcContext }) {
@@ -33,6 +35,8 @@ export default function KcPage(props: { kcContext: KcContext }) {
                     UserProfileFormFields={UserProfileFormFields}
                     doMakeUserConfirmPassword={doMakeUserConfirmPassword}
                 />
+            ) : kcContext.pageId === "login-update-password.ftl" ? (
+                <LoginUpdatePassword kcContext={kcContext} i18n={i18n} classes={classes} Template={Template} doUseDefaultCss={false} />
             ) : (
                 <DefaultPage
                     kcContext={kcContext}

@@ -21,7 +21,7 @@ function setup(meta: { isPublic?: boolean; roles?: string[] }, verified?: AuthUs
       return verified;
     }),
   } as unknown as TokenVerifier;
-  const ensureExists = vi.fn(async () => undefined);
+  const ensureExists = vi.fn(async () => ({ suspended: verified?.username === 'suspended' }));
   const users = { ensureExists } as unknown as UsersService;
   return { guard: new AuthGuard(reflector, verifier, users), ensureExists };
 }
@@ -74,5 +74,10 @@ describe('AuthGuard', () => {
   it('allows admin endpoints to admins', async () => {
     const { guard } = setup({ roles: ['admin'] }, admin);
     await expect(guard.canActivate(contextWith('Bearer good').context)).resolves.toBe(true);
+  });
+
+  it('blocks suspended users at once, even with a token that is still valid', async () => {
+    const { guard } = setup({}, { id: 'u3', username: 'suspended', roles: ['user'] });
+    await expect(guard.canActivate(contextWith('Bearer good').context)).rejects.toThrow('Account suspended');
   });
 });

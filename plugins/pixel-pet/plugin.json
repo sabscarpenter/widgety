@@ -1,0 +1,9 @@
+{
+  "id": "pixel-pet",
+  "name": "Pixel Pet",
+  "version": "1.0.0",
+  "description": "Adopt a little pixel friend (a fish in its aquarium, a bunny in a meadow or a chick in its nest) and take care of it: feed it, play with it and keep its home clean. Its needs go down in real time, even when the dashboard is closed.",
+  "contractVersion": 1,
+  "entry": "index.js",
+  "icon": "icon.svg"
+}

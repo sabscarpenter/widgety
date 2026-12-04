@@ -1,7 +1,7 @@
 {
   "id": "timer",
   "name": "Timer",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "A countdown timer with three presets (5, 15 and 30 minutes) or any length you like. It keeps running even if you close the dashboard, and when time is up a Japanese voice tells you (pick a phrase, a random one, or just a beep). Voice: VOICEVOX:四国めたん.",
   "contractVersion": 1,
   "entry": "index.js",
