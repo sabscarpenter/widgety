@@ -57,19 +57,6 @@ Dopo:                      docker compose restart api web
 (dopo "deps" va SEMPRE riavviato web: il dev server tiene in cache le vecchie librerie)
 
 
-SPAZIO SU DISCO (Docker)
-------------------------
-Il disco virtuale di Docker si allarga ma non si restringe da solo: compattarlo ogni tanto (es. una volta al mese).
-Non cancella immagini, volumi (database compreso) o container.
-Un solo comando, da PowerShell nella cartella del progetto (Docker può essere aperto o chiuso):
-                               powershell -ExecutionPolicy Bypass -File infra\docker\compatta-disco.ps1
-Fa da solo: toglie la cache di build, chiude Docker Desktop e WSL, compatta il disco
-(Windows chiede il permesso di amministratore: dire Sì), riapre Docker Desktop.
-Alla fine scrive quanto pesa il disco prima e dopo. Poi:  docker compose up -d
-Vecchie immagini senza nome:   docker image prune -f
-MAI usare:                     docker system prune --volumes
-
-
 GIT
 ---
 Stato:            git status

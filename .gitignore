@@ -5,3 +5,12 @@ coverage/
 *.log
 .env
 .DS_Store
+
+# LaTeX build files (docs/widgety.tex)
+*.aux
+*.toc
+*.out
+*.lol
+*.synctex.gz
+*.fls
+*.fdb_latexmk

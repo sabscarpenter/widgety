@@ -4,7 +4,7 @@
  * This file is the ONLY thing the core and the plugins share. It has no dependencies,
  * so the core (Angular) can import it without importing any plugin code.
  *
- * Flow (see README, "Plugin contract & SDK"):
+ * Flow (see docs/widgety.tex, "Plugin runtime and message protocol"):
  *   1. the core creates a sandboxed iframe and loads the plugin bundle in it;
  *   2. plugin -> core (window.postMessage):  { type: 'ready', contractVersion }
  *   3. core -> plugin (window.postMessage):  { type: 'init', context } + a private MessagePort
